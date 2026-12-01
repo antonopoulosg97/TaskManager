@@ -4,34 +4,77 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-ASP.NET Core Web API (.NET 10, `net10.0`) for a task/project manager, backed by PostgreSQL via EF Core (Npgsql). Single project `TaskManager/` in the `TaskManager.slnx` solution (new XML solution format). AutoMapper and Serilog are referenced but not yet wired up. No test project exists yet.
+Final project for Coding Factory. ASP.NET Core Web API (.NET 10, `net10.0`, controllers) for managing projects, tasks and users, with JWT authentication and capability-based permissions. Backed by PostgreSQL 18 (Docker) via EF Core (Npgsql).
+
+Solution `TaskManager.slnx` (new XML format) has two projects:
+- `TaskManager/` – the API.
+- `TaskManager.Tests/` – xUnit integration tests (`WebApplicationFactory`).
+
+`README.md` is the user-facing documentation (setup, endpoints, roles and rules). Keep it in sync when behaviour changes.
+
+## How we work
+
+- **The user writes the code.** Claude answers questions, explains, and reviews the code the user has written.
+- Claude does not write, scaffold or change code files unless the user explicitly asks for it.
+- Code suggestions are shown in the chat (as a diff), not applied to files.
 
 ## Commands
 
 ```bash
 dotnet build TaskManager.slnx
-dotnet run --project TaskManager   # https://localhost:7000
+dotnet run --project TaskManager                     # https://localhost:7000 (HTTPS only)
+dotnet test TaskManager.Tests                        # in-memory SQLite, no setup
+dotnet ef migrations add <Name> --project TaskManager
+dotnet ef database update --project TaskManager
+docker compose up -d                                 # PostgreSQL only (port from .env, 5433)
 ```
 
-- OpenAPI document is served at `/openapi/v1.json` in Development only.
-- `TaskManager/TaskManager.http` holds ad-hoc HTTP requests (VS/Rider HTTP client).
-- EF migrations: `Microsoft.EntityFrameworkCore.Design` and the `dotnet-ef` tool are not installed yet; add them before running `dotnet ef migrations add <Name> --project TaskManager`.
+- PostgreSQL tests + PDF report (`TaskManager.Tests/TestReport.pdf`): `powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgres`. It starts its own temporary container `taskmanager-test-db` on port 5434 and never touches `taskmanager-db`.
+- Development only: OpenAPI at `/openapi/v1.json`, Swagger UI at `/swagger` (Bearer scheme, paste only the token).
+- `TaskManager/TaskManager.http` holds ad-hoc HTTP requests.
+
+## Configuration and secrets
+
+- Secrets live in .NET user secrets, never in committed files: `ConnectionStrings:DefaultConnection`, `Jwt:Key` (startup throws if missing), `Admin:Username`, `Admin:Password`.
+- `appsettings.json`: `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpiresInMinutes` (60).
+- `.env` is only for docker-compose (database values). The `webapp` service in `docker-compose.yml` is commented out; there is no Dockerfile yet.
+- CORS policy `Frontend` allows `http://localhost:5173`.
+- Never show values from `.env` or user secrets in the chat.
 
 ## Architecture
 
-Layered by folder within one project (namespace = `TaskManager.<Folder>`):
+Controller → Service → Repository → `TaskManagerContext`, one project, namespace `TaskManager.<Folder>`:
 
-- `Models/` – EF entities. `User`, `Project`, `ProjectTask` inherit `BaseEntity` (audit timestamps + soft delete via `IsDeleted`/`DeletedAt`) and carry both an `int Id` (PK) and a `Guid Uuid` (public-facing identifier, unique-indexed). `Role` and `Capability` are lookup entities without `BaseEntity`.
-- `Enums/` – `WorkStatus` and `ProjectTaskPriority`, explicitly numbered starting at 1.
-- `Data/TaskMangerContext.cs` – the `DbContext` (note the class/file name is spelled `TaskManger`). Relationships, max lengths and named indexes/constraints are configured with the Fluent API in `OnModelCreating`, using explicit names (`FK_<Table>_<Ref>_<Col>`, `IX_...`, `UQ_...`).
-- `Controllers/` – API controllers (`[ApiController]`, attribute routing).
+- `Controllers/` – `[ApiController]`, routes under `api/v1/...`. The caller's Uuid comes from `ClaimTypes.NameIdentifier`. XML doc comments + `[ProducesResponseType]` on every action (shown in Swagger). Read endpoints take a `CancellationToken` and pass it down.
+- `Services/` – business rules and permission checks (interfaces `I...Service`). Services call `_context.SaveChangesAsync()` themselves (repositories never save).
+- `Repositories/` – `BaseRepository<T>` (`GetByUuidAsync`, `Add`, `Update` sets `UpdatedAt`, `SoftDeleteByUuidAsync`, `PaginateAsync`) plus `UserRepository`, `ProjectRepository`, `ProjectTaskRepository` for specific queries.
+- `Models/` – `User`, `Project`, `ProjectTask` inherit `BaseEntity` (`Uuid`, `CreatedAt`, `UpdatedAt`, `IsDeleted`, `DeletedAt`, `SoftDelete()`). Each has an `int Id` (PK, internal) and a `Guid Uuid` (public identifier, unique index). `Role` and `Capability` are lookup entities without `BaseEntity`.
+- `Data/TaskManagerContext.cs` – Fluent API with explicitly named constraints (`FK_<Table>_<Ref>_<Col>`, `IX_...`, `UQ_...`) and a global query filter `!IsDeleted` on the three `BaseEntity` types. `Data/DbSeeder.cs` creates the first admin from `Admin:*` on startup.
+- `DTO/` – suffix `DTO` (`Create...`, `Update...`, `...ReadOnlyDTO`, `...SummaryDTO`, `...DetailsDTO`). Mapping with AutoMapper in `Configuration/MapperConfig.cs`.
+- `Core/PaginatedResult<T>` – paging wrapper. List endpoints take `pageNumber`, `pageSize`, `sortBy` (`Enums/ProjectSortBy`, `Enums/UserSortBy`).
+- `Enums/` – explicitly numbered from 1. `JsonStringEnumConverter` is registered globally.
+- `Security/` – `EncryptionUtil` (BCrypt) and `TokenService` (JWT with `NameIdentifier` = Uuid, `Name`, `Role`, and one `capability` claim per capability).
+- `Exceptions/` + `Handlers/GlobalExceptionHandler.cs` – `AppException` (with `Code`) subclasses map to ProblemDetails: `EntityNotFound` 404, `EntityAlreadyExists` 409, `InvalidArgument` 400, `EntityNotAuthorized` 401, `EntityForbidden` 403, anything else 500.
 
-Domain model:
-- `User` → one `Role`; `Role` ↔ `Capability` is many-to-many through the `RolesCapabilities` join table (role-based permissions).
-- `Project` and `ProjectTask` each have a creator (`UserId`/`User`) plus a many-to-many `Users` collection of assignees/members. `User` exposes both sides as `Projects`/`CreatedProjects` and `Tasks`/`CreatedTasks`.
+## Permissions
 
-## Current state
+- Roles (seeded by migration): ADMIN (1), MANAGER (2), EMPLOYEE (3). `Role` ↔ `Capability` many-to-many via `RolesCapabilities`.
+- Capabilities: `MANAGE_USERS`, `CREATE_PROJECT`, `EDIT_PROJECT`, `DELETE_PROJECT`, `MANAGE_TASKS`. Each is an authorization policy (`[Authorize(Policy = "...")]`) that checks the `capability` claim.
+- Services check again against the database (e.g. `user.Role.Capabilities`) and apply ownership/membership rules (task creator or admin, task members must be project members, last admin is protected). The full rule list is in `README.md` under "Roles and rules".
 
-Work in progress: the `DbContext` Fluent configuration is still being written, and the database is intentionally not wired up yet (no `AddDbContext` in `Program.cs`, no connection string, no migrations). There are no controllers yet.
+## Domain model
 
-Because `User` has two navigations to each of `Project` and `ProjectTask` (creator vs. members), every such relationship must be mapped explicitly in `OnModelCreating`. Follow the pattern used for `Project`: `HasOne(x => x.User).WithMany(u => u.Created...)` plus `HasMany(x => x.Users).WithMany(u => u....)`.
+- `User` → one `Role`.
+- `Project` and `ProjectTask` each have a creator (`UserId`/`User`) and a many-to-many `Users` collection (members). `User` exposes both sides as `Projects`/`CreatedProjects` and `Tasks`/`CreatedTasks`, so every such relationship must be mapped explicitly in `OnModelCreating`.
+- Project names are unique; task names are unique within a project.
+- Deleting a project soft-deletes its tasks.
+
+## Tests
+
+- `TaskManager.Tests/ApiTests.cs`: `ApiFactory : WebApplicationFactory<Program>` runs the real API in-process with environment `Testing` and test JWT/admin settings. Only the database is replaced: in-memory SQLite (`EnsureCreated`) by default, or a fresh PostgreSQL database per test built with the real migrations when `TASKMANAGER_TEST_POSTGRES` is set (by `run-tests.ps1 -Postgres`).
+- 86 tests, all passing on PostgreSQL (97.3% line / 94.6% branch coverage).
+
+## Known leftovers
+
+- The migrations' model snapshot is still named `TaskMangerContextModelSnapshot.cs` (old spelling of the context).
+- Serilog is referenced in the csproj but not wired up (logging uses the built-in `ILogger`).
