@@ -74,7 +74,10 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 - `TaskManager.Tests/ApiTests.cs`: `ApiFactory : WebApplicationFactory<Program>` runs the real API in-process with environment `Testing` and test JWT/admin settings. Only the database is replaced: in-memory SQLite (`EnsureCreated`) by default, or a fresh PostgreSQL database per test built with the real migrations when `TASKMANAGER_TEST_POSTGRES` is set (by `run-tests.ps1 -Postgres`).
 - 86 tests, all passing on PostgreSQL (97.3% line / 94.6% branch coverage).
 
+## Logging
+
+Built-in `ILogger<T>` only (no Serilog or other logging library), injected into services.
+
 ## Known leftovers
 
 - The migrations' model snapshot is still named `TaskMangerContextModelSnapshot.cs` (old spelling of the context).
-- Serilog is referenced in the csproj but not wired up (logging uses the built-in `ILogger`).
