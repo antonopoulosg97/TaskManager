@@ -11,44 +11,44 @@ namespace TaskManager.Repositories
         {
         }
 
-        public override async Task<User?> GetByUuidAsync(Guid uuid)
+        public override async Task<User?> GetByUuidAsync(Guid uuid, CancellationToken ct = default)
         {
             return await _dbSet
                 .Include(u => u.Role)
                     .ThenInclude(r => r.Capabilities)
-                .FirstOrDefaultAsync(u => u.Uuid == uuid);
+                .FirstOrDefaultAsync(u => u.Uuid == uuid, ct);
         }
 
-        public async Task<IEnumerable<User>> GetByProjectAsync(Guid projectUuid)
+        public async Task<IEnumerable<User>> GetByProjectAsync(Guid projectUuid, CancellationToken ct = default)
         {
             return await _dbSet
                 .AsNoTracking()
                 .Where(u => u.Projects.Any(p => p.Uuid == projectUuid))
-                .ToListAsync();
+                .ToListAsync(ct);
         }
 
-        public async Task<User?> GetByUsernameAsync(string username)
+        public async Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default)
         {
             return await _dbSet
                 .Include(u => u.Role)
                     .ThenInclude(r => r.Capabilities)
-                .FirstOrDefaultAsync(u => u.Username == username);
+                .FirstOrDefaultAsync(u => u.Username == username, ct);
         }
 
-        public async Task<IEnumerable<User>> GetByUuidsAsync(IEnumerable<Guid> uuids)
+        public async Task<IEnumerable<User>> GetByUuidsAsync(IEnumerable<Guid> uuids, CancellationToken ct = default)
         {
             return await _dbSet
                 .Where(u => uuids.Contains(u.Uuid))
-                .ToListAsync();
+                .ToListAsync(ct);
         }
 
-        public async Task<bool> UsernameExistsAsync(string username)
+        public async Task<bool> UsernameExistsAsync(string username, CancellationToken ct = default)
         {
-            return await _dbSet.AnyAsync(u => u.Username == username);
+            return await _dbSet.AnyAsync(u => u.Username == username, ct);
         }
 
         public async Task<(IEnumerable<User> Items, int TotalCount)> GetPagedAsync(
-    int page, int pageSize, UserSortBy? sortBy)
+    int page, int pageSize, UserSortBy? sortBy, CancellationToken ct = default)
         {
             IQueryable<User> query = _dbSet.AsNoTracking().Include(u => u.Role);
 
@@ -59,7 +59,7 @@ namespace TaskManager.Repositories
                 _ => query.OrderBy(u => u.Lastname)        
             };
 
-            return await PaginateAsync(ordered.ThenBy(u => u.Id), page, pageSize);
+            return await PaginateAsync(ordered.ThenBy(u => u.Id), page, pageSize, ct);
         }
     }
 }

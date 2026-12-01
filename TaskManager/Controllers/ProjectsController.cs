@@ -27,6 +27,7 @@ namespace TaskManager.Controllers
         /// <param name="pageNumber">The page number (1-based). Default is 1.</param>
         /// <param name="pageSize">The number of projects per page (1–100). Default is 9.</param>
         /// <param name="sortBy">Optional sort field: Status, DueDate or CreatedAt.</param>
+        /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>A page of projects with pagination info.</returns>
         /// <response code="200">Returns the requested page of projects.</response>
         /// <response code="400">If a query parameter is invalid (e.g. an unknown sortBy value).</response>
@@ -39,10 +40,11 @@ namespace TaskManager.Controllers
         public async Task<ActionResult<PaginatedResult<ProjectReadOnlyDTO>>> GetAllProjects(
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 9,
-            [FromQuery] ProjectSortBy? sortBy = null
+            [FromQuery] ProjectSortBy? sortBy = null,
+            CancellationToken ct = default
             )
         {
-            var result = await _projectService.GetAllProjectsAsync(pageNumber, pageSize, sortBy);
+            var result = await _projectService.GetAllProjectsAsync(pageNumber, pageSize, sortBy, ct);
             return Ok(result);
         }
 
@@ -50,6 +52,7 @@ namespace TaskManager.Controllers
         /// Gets a project's details by its UUID. Any authenticated user can view any project.
         /// </summary>
         /// <param name="uuid">The project's UUID.</param>
+        /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>The project's details.</returns>
         /// <response code="200">Returns the requested project.</response>
         /// <response code="401">If the request is not authenticated.</response>
@@ -59,9 +62,9 @@ namespace TaskManager.Controllers
         [ProducesResponseType(typeof(ProjectDetailsDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ProjectDetailsDTO>> GetProjectByUuid(Guid uuid)
+        public async Task<ActionResult<ProjectDetailsDTO>> GetProjectByUuid(Guid uuid, CancellationToken ct)
         {
-            var result = await _projectService.GetProjectByUuidAsync(uuid);
+            var result = await _projectService.GetProjectByUuidAsync(uuid, ct);
             return Ok(result);
         }
 

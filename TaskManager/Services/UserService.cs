@@ -147,12 +147,12 @@ namespace TaskManager.Services
             _logger.LogInformation("User {Uuid} deleted; projects and tasks passed to {NewOwnerUuid}", uuid, newOwner.Uuid);
         }
 
-        public async Task<PaginatedResult<UserReadOnlyDTO>> GetAllAsync(int page, int pageSize, UserSortBy? sortBy)
+        public async Task<PaginatedResult<UserReadOnlyDTO>> GetAllAsync(int page, int pageSize, UserSortBy? sortBy, CancellationToken ct = default)
         {
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
-            var (users, totalCount) = await _userRepository.GetPagedAsync(page, pageSize, sortBy);
+            var (users, totalCount) = await _userRepository.GetPagedAsync(page, pageSize, sortBy, ct);
 
 
             List<UserReadOnlyDTO> data = _mapper.Map<List<UserReadOnlyDTO>>(users);
@@ -160,17 +160,17 @@ namespace TaskManager.Services
             return new PaginatedResult<UserReadOnlyDTO>(data, totalCount, page, pageSize);
         }
 
-        public async Task<UserReadOnlyDTO> GetUserByUuidAsync(Guid uuid)
+        public async Task<UserReadOnlyDTO> GetUserByUuidAsync(Guid uuid, CancellationToken ct = default)
         {
-            User user = await _userRepository.GetByUuidAsync(uuid)
+            User user = await _userRepository.GetByUuidAsync(uuid, ct)
                 ?? throw new EntityNotFoundException("User", $"User with uuid {uuid} not found.");
             _logger.LogInformation("User {Uuid} retrieved", uuid);
             return _mapper.Map<UserReadOnlyDTO>(user);
         }
 
-        public async Task<TokenDTO> SignInAsync(SignInDTO dto)
+        public async Task<TokenDTO> SignInAsync(SignInDTO dto, CancellationToken ct = default)
         {
-            User? user = await _userRepository.GetByUsernameAsync(dto.Username!);
+            User? user = await _userRepository.GetByUsernameAsync(dto.Username!, ct);
 
             if (user is null || !_encryptionUtil.IsValidPassword(dto.Password!, user.Password))
             {

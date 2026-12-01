@@ -45,6 +45,7 @@ namespace TaskManager.Controllers
         /// Authenticates a user and returns a JWT token if credentials are valid.
         /// </summary>
         /// <param name="signInDTO">The user's username and password.</param>
+        /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>A JWT token and its expiry time.</returns>
         /// <response code="200">Returns the JWT token and its expiry time.</response>
         /// <response code="400">If the request body is invalid.</response>
@@ -54,9 +55,9 @@ namespace TaskManager.Controllers
         [ProducesResponseType(typeof(TokenDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<TokenDTO>> Login([FromBody] SignInDTO signInDTO)
+        public async Task<ActionResult<TokenDTO>> Login([FromBody] SignInDTO signInDTO, CancellationToken ct)
         {
-            TokenDTO token = await _userService.SignInAsync(signInDTO);
+            TokenDTO token = await _userService.SignInAsync(signInDTO, ct);
             return Ok(token);
         }
            

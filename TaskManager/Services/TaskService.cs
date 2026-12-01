@@ -104,9 +104,9 @@ namespace TaskManager.Services
 
         }
 
-        public async Task<TaskReadOnlyDTO> GetTaskByUuidAsync(Guid uuid)
+        public async Task<TaskReadOnlyDTO> GetTaskByUuidAsync(Guid uuid, CancellationToken ct = default)
         {
-            ProjectTask task = await _projectTaskRepository.GetDetailsAsync(uuid)
+            ProjectTask task = await _projectTaskRepository.GetDetailsAsync(uuid, ct)
                 ?? throw new EntityNotFoundException("Task", $"Task with uuid {uuid} not found.");
             return _mapper.Map<TaskReadOnlyDTO>(task);
         }

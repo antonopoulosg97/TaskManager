@@ -25,6 +25,7 @@ namespace TaskManager.Controllers
         /// Gets a user by their UUID.
         /// </summary>
         /// <param name="uuid">The user's UUID.</param>
+        /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>The user's details.</returns>
         /// <response code="200">Returns the requested user.</response>
         /// <response code="401">If the request is not authenticated.</response>
@@ -36,10 +37,10 @@ namespace TaskManager.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<UserReadOnlyDTO>> GetUserByUuid(Guid uuid)
+        public async Task<ActionResult<UserReadOnlyDTO>> GetUserByUuid(Guid uuid, CancellationToken ct)
         {
             EnsureCanViewUser(uuid);
-            var user = await _userService.GetUserByUuidAsync(uuid);
+            var user = await _userService.GetUserByUuidAsync(uuid, ct);
             return Ok(user);
 
         }
@@ -50,6 +51,7 @@ namespace TaskManager.Controllers
         /// <param name="pageNumber">The page number (1-based). Default is 1.</param>
         /// <param name="pageSize">The number of users per page. Default is 10.</param>
         /// <param name="sortBy">Optional sort field: Lastname, Role or CreatedAt.</param>
+        /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>A page of users with pagination info.</returns>
         /// <response code="200">Returns the requested page of users.</response>
         /// <response code="401">If the request is not authenticated.</response>
@@ -62,9 +64,10 @@ namespace TaskManager.Controllers
         public async Task<ActionResult<PaginatedResult<UserReadOnlyDTO>>> GetAllUsers(
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 10,
-            [FromQuery] UserSortBy? sortBy = null)
+            [FromQuery] UserSortBy? sortBy = null,
+            CancellationToken ct = default)
         {
-            var result = await _userService.GetAllAsync(pageNumber, pageSize, sortBy);
+            var result = await _userService.GetAllAsync(pageNumber, pageSize, sortBy, ct);
             return Ok(result);
         }
 

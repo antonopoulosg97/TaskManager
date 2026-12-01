@@ -10,18 +10,18 @@ namespace TaskManager.Repositories
         {
         }
 
-        public async Task<ProjectTask?> GetDetailsAsync(Guid uuid)
+        public async Task<ProjectTask?> GetDetailsAsync(Guid uuid, CancellationToken ct = default)
         {
             return await _dbSet
                 .Include(t => t.User)
                 .Include(t => t.Users)
                 .Include(t => t.Project)
-                .FirstOrDefaultAsync(t => t.Uuid == uuid);
+                .FirstOrDefaultAsync(t => t.Uuid == uuid, ct);
         }
 
-        public async Task<bool> NameExistsAsync(int projectId, string name)
+        public async Task<bool> NameExistsAsync(int projectId, string name, CancellationToken ct = default)
         {
-            return await _dbSet.AnyAsync(t => t.ProjectId == projectId && t.Name == name);
+            return await _dbSet.AnyAsync(t => t.ProjectId == projectId && t.Name == name, ct);
         }
     }
 }

@@ -23,6 +23,7 @@ namespace TaskManager.Controllers
         /// Gets a task by its UUID. Any authenticated user can view any task.
         /// </summary>
         /// <param name="uuid">The task's UUID.</param>
+        /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>The task's details.</returns>
         /// <response code="200">Returns the requested task.</response>
         /// <response code="401">If the request is not authenticated.</response>
@@ -32,9 +33,9 @@ namespace TaskManager.Controllers
         [ProducesResponseType(typeof(TaskReadOnlyDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<TaskReadOnlyDTO>> GetTaskByUuid(Guid uuid)
+        public async Task<ActionResult<TaskReadOnlyDTO>> GetTaskByUuid(Guid uuid, CancellationToken ct)
         {
-            var task = await _taskService.GetTaskByUuidAsync(uuid);
+            var task = await _taskService.GetTaskByUuidAsync(uuid, ct);
             return Ok(task);
         }
 

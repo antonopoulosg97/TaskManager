@@ -22,23 +22,23 @@ namespace TaskManager.Repositories
             _dbSet.Add(entity);    
         }
 
-        public virtual async Task<T?> GetByUuidAsync(Guid uuid)
+        public virtual async Task<T?> GetByUuidAsync(Guid uuid, CancellationToken ct = default)
         {
-            return await _dbSet.FirstOrDefaultAsync(e => e.Uuid == uuid);
+            return await _dbSet.FirstOrDefaultAsync(e => e.Uuid == uuid, ct);
         }
 
        
 
 
         public async Task<(IEnumerable<T> Items, int TotalCount)> PaginateAsync(
-        IOrderedQueryable<T> query, int page, int pageSize)
+        IOrderedQueryable<T> query, int page, int pageSize, CancellationToken ct = default)
         {
-            int totalCount = await query.CountAsync();
+            int totalCount = await query.CountAsync(ct);
 
             List<T> items = await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToListAsync();
+                .ToListAsync(ct);
             return (items, totalCount);
         }
 

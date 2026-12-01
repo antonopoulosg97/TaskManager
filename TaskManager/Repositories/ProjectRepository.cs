@@ -11,7 +11,7 @@ namespace TaskManager.Repositories
         {
         }
 
-        public async Task<Project?> GetDetailsAsync(Guid uuid)
+        public async Task<Project?> GetDetailsAsync(Guid uuid, CancellationToken ct = default)
         {
             return await _dbSet
                 .Include(p => p.User)
@@ -21,11 +21,11 @@ namespace TaskManager.Repositories
                 .Include(p => p.ProjectTasks)
                     .ThenInclude(t => t.User)
                 .AsSplitQuery()
-                .FirstOrDefaultAsync(p => p.Uuid == uuid);
+                .FirstOrDefaultAsync(p => p.Uuid == uuid, ct);
         }
 
         public async Task<(IEnumerable<Project> Items, int TotalCount)> GetPagedAsync(
-            int page, int pageSize, ProjectSortBy? sortBy)
+            int page, int pageSize, ProjectSortBy? sortBy, CancellationToken ct = default)
         {
             IQueryable<Project> query = _dbSet
                 .AsNoTracking()
@@ -41,12 +41,12 @@ namespace TaskManager.Repositories
                 _ => query.OrderBy(p => p.Status).ThenBy(p => p.DueDate)    // default
             };
 
-            return await PaginateAsync(ordered.ThenBy(p => p.Id), page, pageSize);
+            return await PaginateAsync(ordered.ThenBy(p => p.Id), page, pageSize, ct);
         }
 
-        public async Task<bool> NameExistsAsync(string name)
+        public async Task<bool> NameExistsAsync(string name, CancellationToken ct = default)
         {
-            return await _dbSet.AnyAsync(p => p.Name == name);
+            return await _dbSet.AnyAsync(p => p.Name == name, ct);
         }
     }
 }

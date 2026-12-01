@@ -85,20 +85,20 @@ namespace TaskManager.Services
             _logger.LogInformation("Project {Uuid} deleted", uuid);
         }
 
-        public async Task<PaginatedResult<ProjectReadOnlyDTO>> GetAllProjectsAsync(int page, int pageSize, ProjectSortBy? sortBy)
+        public async Task<PaginatedResult<ProjectReadOnlyDTO>> GetAllProjectsAsync(int page, int pageSize, ProjectSortBy? sortBy, CancellationToken ct = default)
         {
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
-            var (projects, totalCount) = await _projectRepository.GetPagedAsync(page, pageSize, sortBy);
+            var (projects, totalCount) = await _projectRepository.GetPagedAsync(page, pageSize, sortBy, ct);
 
             List<ProjectReadOnlyDTO> data = _mapper.Map<List<ProjectReadOnlyDTO>>(projects);
             return new PaginatedResult<ProjectReadOnlyDTO>(data, totalCount, page, pageSize);
         }
 
-        public async Task<ProjectDetailsDTO> GetProjectByUuidAsync(Guid uuid)
+        public async Task<ProjectDetailsDTO> GetProjectByUuidAsync(Guid uuid, CancellationToken ct = default)
         {
-            Project project = await _projectRepository.GetDetailsAsync(uuid)
+            Project project = await _projectRepository.GetDetailsAsync(uuid, ct)
                 ?? throw new EntityNotFoundException("Project", $"Project with uuid {uuid} not found.");
             return _mapper.Map<ProjectDetailsDTO>(project);
         }

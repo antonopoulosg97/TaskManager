@@ -24,7 +24,7 @@ namespace TaskManager.Services
         Task<ProjectReadOnlyDTO> LeaveProjectAsync(Guid projectUuid, Guid callerUuid);
 
         // Everyone.
-        Task<ProjectDetailsDTO> GetProjectByUuidAsync(Guid uuid);
-        Task<PaginatedResult<ProjectReadOnlyDTO>> GetAllProjectsAsync(int page, int pageSize, ProjectSortBy? sortBy);
+        Task<ProjectDetailsDTO> GetProjectByUuidAsync(Guid uuid, CancellationToken ct = default);
+        Task<PaginatedResult<ProjectReadOnlyDTO>> GetAllProjectsAsync(int page, int pageSize, ProjectSortBy? sortBy, CancellationToken ct = default);
     }
 }
