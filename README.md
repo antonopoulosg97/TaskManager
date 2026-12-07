@@ -4,41 +4,95 @@ A REST API for managing projects, tasks and users, with JWT authentication and c
 
 Built with ASP.NET Core (.NET 10), Entity Framework Core and PostgreSQL 18.
 
+There are two ways to run it:
+
+- [Build and deploy with Docker](#build-and-deploy-with-docker): the API and the database run in containers, in the Production environment. Only Docker is needed.
+- [Local development](#local-development): the database runs in Docker and the API runs on your machine with `dotnet run`, in the Development environment.
+
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- The EF Core command-line tool:
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), for both ways.
+- For local development only:
+  - [.NET 10 SDK](https://dotnet.microsoft.com/download)
+  - The EF Core command-line tool:
 
-  ```bash
-  dotnet tool install --global dotnet-ef
-  ```
+    ```bash
+    dotnet tool install --global dotnet-ef
+    ```
 
-## Setup
+## Build and deploy with Docker
 
 Run these commands from the solution folder.
 
-### 1. Start the database
-
-Create your local settings file from the example:
+### 1. Create the settings file
 
 ```bash
 cp .env.example .env
 ```
 
-Fill in these values in `.env`. The other values in the file are not used yet.
+Fill in the values in `.env`. Docker Compose reads them and passes them to the containers.
 
-```env
-DB_PORT=5433
-DB_NAME=taskmanager
-DB_USER=taskmanager
-DB_USER_PASSWORD=choose-a-password
-```
+| Variable | Example | Purpose |
+|---|---|---|
+| `DB_HOST` | `postgres` | Database host as the API sees it. Inside Docker it is the service name, `postgres` |
+| `DB_PORT` | `5433` | Port of the database on your machine |
+| `DB_NAME` | `taskmanager` | Database name |
+| `DB_USER` | `taskmanager` | Database user |
+| `DB_USER_PASSWORD` | `choose-a-password` | Database password |
+| `JWT_SECRET` | `a-random-key-of-at-least-32-characters` | Key that signs the login tokens, at least 32 characters |
+| `JWT_ISSUER` | `https://localhost:8081` | Issuer written in the tokens |
+| `JWT_AUDIENCE` | `https://localhost:8081` | Audience written in the tokens |
+| `ADMIN_USERNAME` | `admin` | Username of the first admin |
+| `ADMIN_PASSWORD` | `choose-an-admin-password` | Password of the first admin |
+| `CORS_ORIGIN` | `http://localhost:5173` | Address of the frontend that may call the API |
+| `ASPNETCORE_ENVIRONMENT` | `Production` | Environment of the API container |
+| `APP_PORT` | `8081` | Port of the API on your machine |
 
-Then start PostgreSQL:
+### 2. Build and start
 
 ```bash
-docker compose up -d
+docker compose up -d --build
+```
+
+This command:
+
+1. Builds the API image from the `Dockerfile`. The build has two stages: the .NET SDK image restores and publishes the app in Release mode, and the final image keeps only the ASP.NET runtime and the published files.
+2. Starts PostgreSQL (`taskmanager-db`) and waits until its health check passes.
+3. Starts the API (`taskmanager-app`). On startup it applies the EF Core migrations (`Database__MigrateOnStartup`) and creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` if there is none.
+
+The first build downloads the .NET images and takes a few minutes. Later builds reuse them and take seconds.
+
+The API runs at `http://localhost:8081` and Swagger UI at `http://localhost:8081/swagger`. Inside the container the API listens on port 8080 over HTTP; `APP_PORT` maps it to your machine.
+
+### Useful commands
+
+| Command | What it does |
+|---|---|
+| `docker compose logs -f webapp` | Follow the API logs |
+| `docker compose up -d --build` | Rebuild and restart after a code change |
+| `docker compose stop webapp` | Stop only the API, the database keeps running |
+| `docker compose down` | Stop and remove the containers. The data stays in the `pgdata` volume |
+| `docker compose down -v` | Same, and **delete all data** |
+
+### Build without Docker
+
+```bash
+dotnet build TaskManager.slnx
+dotnet publish TaskManager -c Release -o publish
+```
+
+`publish` holds the compiled app, which runs with `dotnet publish/TaskManager.dll` and the same settings as environment variables.
+
+## Local development
+
+Run these commands from the solution folder.
+
+### 1. Start the database
+
+Create `.env` from the example as described in [Create the settings file](#1-create-the-settings-file). Local development needs only the `DB_*` values. Then start only PostgreSQL:
+
+```bash
+docker compose up -d postgres
 ```
 
 ### 2. Set the secrets
@@ -47,7 +101,7 @@ Secrets are kept in .NET user secrets and are never committed. Use the same data
 
 ```bash
 dotnet user-secrets --project TaskManager set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5433;Database=taskmanager;Username=taskmanager;Password=choose-a-password"
-dotnet user-secrets --project TaskManager set "Jwt:Key" "a-random-key-of-at-least-32-characters"
+dotnet user-secrets --project TaskManager set "Jwt:Secret" "a-random-key-of-at-least-32-characters"
 dotnet user-secrets --project TaskManager set "Admin:Username" "admin"
 dotnet user-secrets --project TaskManager set "Admin:Password" "choose-an-admin-password"
 ```
@@ -55,7 +109,7 @@ dotnet user-secrets --project TaskManager set "Admin:Password" "choose-an-admin-
 | Secret | Purpose |
 |---|---|
 | `ConnectionStrings:DefaultConnection` | PostgreSQL connection string |
-| `Jwt:Key` | Key that signs the login tokens |
+| `Jwt:Secret` | Key that signs the login tokens (at least 32 characters) |
 | `Admin:Username` | Username of the first admin |
 | `Admin:Password` | Password of the first admin |
 
@@ -85,7 +139,7 @@ On first start, the app creates an admin user from `Admin:Username` and `Admin:P
 
 ### Swagger
 
-In Development, Swagger UI is at `https://localhost:7000/swagger`. The OpenAPI document it reads is at `/openapi/v1.json`.
+In Development, Swagger UI is at `https://localhost:7000/swagger`. The OpenAPI document it reads is at `/openapi/v1.json`. In other environments Swagger is off unless `Swagger:Enabled` is `true`, as it is in the Docker deploy.
 
 To call protected routes from Swagger:
 
@@ -96,7 +150,7 @@ Each route shows its description and its possible responses.
 
 ### Connecting a frontend
 
-Browsers only allow calls from the address listed in `WithOrigins` in `TaskManager/Program.cs`. Set it to your frontend's address, for example `http://localhost:5173`.
+Browsers only allow calls from the address in the `Cors:Origin` setting. Without it the API allows `http://localhost:5173`. In Docker the address comes from `CORS_ORIGIN` in `.env`.
 
 ## Using the API
 
@@ -169,13 +223,24 @@ New accounts are employees. An admin changes a role with `PUT /users/{uuid}`.
 
 ## Tests
 
-The tests call the real API inside the test process.
+The test project has two kinds of tests, both written with xUnit:
+
+| Kind | Where | What they test |
+|---|---|---|
+| Integration tests (86) | `TaskManager.Tests/ApiTests.cs` | The real API inside the test process: HTTP request → controller → service → repository → database |
+| Unit tests (20) | `TaskManager.Tests/Unit/` | One service at a time (`ProjectService`, `TaskService`, `UserService`) with mocked repositories (Moq). No database and no HTTP |
+
+Run them all:
 
 ```bash
 dotnet test TaskManager.Tests
 ```
 
-That command uses an in-memory SQLite database and needs no setup.
+That command uses an in-memory SQLite database for the integration tests and needs no setup. To run only the unit tests:
+
+```bash
+dotnet test TaskManager.Tests --filter "FullyQualifiedName~TaskManager.Tests.Unit"
+```
 
 To test on PostgreSQL with the real migrations and create `TaskManager.Tests/TestReport.pdf`, make sure Docker is running and use this Windows command:
 
@@ -185,19 +250,88 @@ powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgr
 
 It starts its own temporary database on port 5434 and removes it afterwards, so your data isn't touched.
 
-Latest result on PostgreSQL: 86 of 86 tests passing, 97.3% of lines and 94.6% of branches covered.
+Latest report on PostgreSQL, made before the unit tests were added: 86 of 86 tests passing, 97.3% of lines and 94.6% of branches covered.
 
-## Project structure
+## Architecture
+
+### Layers
+
+The API is one ASP.NET Core project split into layers. Each layer only calls the layer below it, through an interface registered for dependency injection in `Program.cs`.
+
+```mermaid
+flowchart LR
+    Client -->|HTTP + JWT| Controllers
+    Controllers -->|DTOs| Services
+    Services -->|entities| Repositories
+    Repositories --> DbContext[TaskManagerContext]
+    DbContext -->|Npgsql| DB[(PostgreSQL)]
+```
+
+| Layer | Folder | What it does |
+|---|---|---|
+| Controllers | `Controllers/` | Receive HTTP requests under `api/v1/...`, check the login and capability policies, read the caller's id from the token, call a service and return the result. They contain no business logic. |
+| Services | `Services/` | Hold the business rules: permission checks against the database, ownership and membership rules, uniqueness checks. They map entities to DTOs with AutoMapper and save the changes with `SaveChangesAsync()`. |
+| Repositories | `Repositories/` | Run the database queries. `BaseRepository<T>` has the shared operations (find by UUID, add, update, soft delete, paging). `UserRepository`, `ProjectRepository` and `ProjectTaskRepository` add their own queries. Repositories never save; the service decides when a unit of work is complete. |
+| Data | `Data/` | `TaskManagerContext` (EF Core) maps the entities to tables with the Fluent API. `DbSeeder` creates the first admin at startup. |
+
+Supporting folders:
 
 | Folder | Contents |
 |---|---|
-| `TaskManager/Controllers` | API endpoints |
-| `TaskManager/Services` | Business rules and permission checks |
-| `TaskManager/Repositories` | Database queries |
-| `TaskManager/Models` | EF Core entities |
-| `TaskManager/DTO` | Request and response objects |
-| `TaskManager/Data` | `DbContext` and the first-admin seeder |
-| `TaskManager/Migrations` | EF Core migrations |
-| `TaskManager/Handlers` | Global exception handler |
-| `TaskManager/Security` | Password hashing and JWT creation |
-| `TaskManager.Tests` | Automated tests and the report script |
+| `Models/` | The domain entities |
+| `DTO/` | Request and response objects, so entities are never sent or received directly |
+| `Configuration/` | AutoMapper profile (`MapperConfig`) |
+| `Core/` | `PaginatedResult<T>`, the response of every list route |
+| `Enums/` | `WorkStatus`, `ProjectTaskPriority` and the sort options |
+| `Security/` | Password hashing (BCrypt) and JWT creation |
+| `Exceptions/` | Application exceptions, each with an error code |
+| `Handlers/` | Global exception handler |
+| `Migrations/` | EF Core migrations that build the database |
+| `TaskManager.Tests/` | Integration tests, unit tests (`Unit/`) and the report script |
+| `Dockerfile`, `docker-compose.yml` | Docker image of the API and the two containers (API and PostgreSQL) |
+
+### Domain model
+
+```mermaid
+erDiagram
+    Role }o--o{ Capability : "RolesCapabilities"
+    Role ||--o{ User : has
+    User ||--o{ Project : creates
+    User ||--o{ ProjectTask : creates
+    Project ||--o{ ProjectTask : contains
+    Project }o--o{ User : "members (ProjectsUsers)"
+    ProjectTask }o--o{ User : "members (ProjectTasksUsers)"
+```
+
+- **User** has one **Role**. A role has many **Capabilities** (`MANAGE_USERS`, `CREATE_PROJECT`, `EDIT_PROJECT`, `DELETE_PROJECT`, `MANAGE_TASKS`).
+- **Project** has a creator, a list of members, a status (`Todo`, `InProgress`, `Done`, `Cancelled`) and an optional due date.
+- **ProjectTask** belongs to one project and has a creator, members, a status, a priority (`Low`, `Medium`, `High`, `Critical`) and an optional due date.
+- `User`, `Project` and `ProjectTask` inherit `BaseEntity`: a `Uuid`, `CreatedAt`, `UpdatedAt`, `IsDeleted` and `DeletedAt`.
+
+### Database
+
+The database is created from the model (code first). `TaskManagerContext` describes tables, relationships, indexes and unique constraints with the Fluent API, and the migrations in `Migrations/` turn that into PostgreSQL tables: with `dotnet ef database update` in local development, or on startup in Docker when `Database:MigrateOnStartup` is `true`. Roles, capabilities and the links between them are seeded by a migration.
+
+- Every entity has an internal `int Id` (primary key, used for joins) and a public `Guid Uuid` (unique index). The API only shows UUIDs, so ids can't be guessed.
+- Constraints have explicit names, such as `FK_<Table>_<Ref>_<Col>`, `IX_...` and `UQ_...`.
+- Deletes are soft. A global query filter `!IsDeleted` hides deleted rows from every query. Unique indexes on names only count rows that aren't deleted.
+
+### Authentication and authorization
+
+1. `POST /auth/login` checks the password against its BCrypt hash and returns a JWT signed with `Jwt:Secret`, valid for `Jwt:ExpiresInMinutes`.
+2. The token holds the user's UUID, username, role and one `capability` claim for each capability of the role.
+3. Each capability is an authorization policy. Controllers use `[Authorize]` for logged-in routes and `[Authorize(Policy = "...")]` for routes that need a capability.
+4. Services check the capability again against the database, so a token issued before a role change can't be used for something the new role doesn't allow. Then they apply the ownership and membership rules listed in [Roles and rules](#roles-and-rules).
+
+### Errors
+
+Services throw application exceptions. `GlobalExceptionHandler` turns them into a [Problem Details](https://www.rfc-editor.org/rfc/rfc7807) response with an error `Code` and a `TraceId`, and logs them with `ILogger`:
+
+| Exception | Status |
+|---|---|
+| `InvalidArgumentException` | 400 |
+| `EntityNotAuthorizedException` | 401 |
+| `EntityForbiddenException` | 403 |
+| `EntityNotFoundException` | 404 |
+| `EntityAlreadyExistsException` | 409 |
+| Any other exception | 500, without internal details |

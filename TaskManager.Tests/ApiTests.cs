@@ -71,7 +71,7 @@ namespace TaskManager.Tests
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", "Host=unused");
-            builder.UseSetting("Jwt:Key", "test-only-signing-key-test-only-signing-key-test-only-signing-key");
+            builder.UseSetting("Jwt:Secret", "test-only-signing-key-test-only-signing-key-test-only-signing-key");
             builder.UseSetting("Jwt:Issuer", "test-issuer");
             builder.UseSetting("Jwt:Audience", "test-audience");
             builder.UseSetting("Jwt:ExpiresInMinutes", "60");

@@ -40,8 +40,8 @@ namespace TaskManager
             builder.Services.AddSingleton<ITokenService, TokenService>();
 
 
-            string jwtKey = builder.Configuration["Jwt:Key"]
-                ?? throw new InvalidOperationException("Jwt:Key is missing. Set it with: dotnet user-secrets set \"Jwt:Key\" \"<key>\"");
+            string jwtKey = builder.Configuration["Jwt:Secret"]
+                ?? throw new InvalidOperationException("Jwt:Secret is missing. Set it with: dotnet user-secrets set \"Jwt:Secret\" \"<key>\"");
 
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -68,9 +68,10 @@ namespace TaskManager
                 options.AddPolicy("MANAGE_TASKS", p => p.RequireClaim("capability", "MANAGE_TASKS"));
             });
 
+            string corsOrigin = builder.Configuration["Cors:Origin"] ?? "http://localhost:5173";
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy("Frontend", policy => policy.WithOrigins("http://localhost:5173")
+                options.AddPolicy("Frontend", policy => policy.WithOrigins(corsOrigin)
                 .AllowAnyMethod()
                 .AllowAnyHeader());
             });
@@ -104,12 +105,21 @@ namespace TaskManager
 
 
             var app = builder.Build();
+
+            // In Docker the tables are created here; locally they come from `dotnet ef database update`.
+            if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+            {
+                using var scope = app.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<TaskManagerContext>();
+                await db.Database.MigrateAsync();
+            }
+
             await DbSeeder.SeedAdminAsync(app.Services);
 
             // Configure the HTTP request pipeline.
             app.UseExceptionHandler();
             app.UseHttpsRedirection();
-            if (app.Environment.IsDevelopment())
+            if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
             {
                 app.MapOpenApi();
                 app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "TaskManager v1"));

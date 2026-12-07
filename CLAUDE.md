@@ -8,7 +8,7 @@ Final project for Coding Factory. ASP.NET Core Web API (.NET 10, `net10.0`, cont
 
 Solution `TaskManager.slnx` (new XML format) has two projects:
 - `TaskManager/` – the API.
-- `TaskManager.Tests/` – xUnit integration tests (`WebApplicationFactory`).
+- `TaskManager.Tests/` – xUnit integration tests (`WebApplicationFactory`) and unit tests (Moq) in `Unit/`.
 
 `README.md` is the user-facing documentation (setup, endpoints, roles and rules). Keep it in sync when behaviour changes.
 
@@ -26,19 +26,22 @@ dotnet run --project TaskManager                     # https://localhost:7000 (H
 dotnet test TaskManager.Tests                        # in-memory SQLite, no setup
 dotnet ef migrations add <Name> --project TaskManager
 dotnet ef database update --project TaskManager
-docker compose up -d                                 # PostgreSQL only (port from .env, 5433)
+docker compose up -d postgres                        # PostgreSQL only, for local development (port from .env, 5433)
+docker compose up -d --build                         # deploy: API (Production, http://localhost:8081) + PostgreSQL
 ```
 
 - PostgreSQL tests + PDF report (`TaskManager.Tests/TestReport.pdf`): `powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgres`. It starts its own temporary container `taskmanager-test-db` on port 5434 and never touches `taskmanager-db`.
-- Development only: OpenAPI at `/openapi/v1.json`, Swagger UI at `/swagger` (Bearer scheme, paste only the token).
+- In Development, or when `Swagger:Enabled` is true (set in the Docker deploy): OpenAPI at `/openapi/v1.json`, Swagger UI at `/swagger` (Bearer scheme, paste only the token).
 - `TaskManager/TaskManager.http` holds ad-hoc HTTP requests.
 
 ## Configuration and secrets
 
-- Secrets live in .NET user secrets, never in committed files: `ConnectionStrings:DefaultConnection`, `Jwt:Key` (startup throws if missing), `Admin:Username`, `Admin:Password`.
+- Secrets live in .NET user secrets, never in committed files: `ConnectionStrings:DefaultConnection`, `Jwt:Secret` (startup throws if missing), `Admin:Username`, `Admin:Password`.
 - `appsettings.json`: `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpiresInMinutes` (60).
-- `.env` is only for docker-compose (database values). The `webapp` service in `docker-compose.yml` is commented out; there is no Dockerfile yet.
-- CORS policy `Frontend` allows `http://localhost:5173`.
+- `.env` is only for docker-compose. Local development uses only its `DB_*` values; the `webapp` service gets everything from it (`Jwt__Secret`, `Admin__*`, connection string with `Host=${DB_HOST}` = `postgres`, `ASPNETCORE_ENVIRONMENT` = Production).
+- Docker deploy: multi-stage `Dockerfile` in the root (SDK publish → aspnet runtime, listens on 8080, mapped to `APP_PORT` 8081, HTTP only). `.dockerignore` keeps out bin/obj, `.env` and the tests.
+- Settings only the container sets: `Database:MigrateOnStartup` (runs `MigrateAsync` before the seeder; must stay off for the tests, whose SQLite DB comes from `EnsureCreated`) and `Swagger:Enabled`.
+- CORS policy `Frontend` allows `Cors:Origin`, default `http://localhost:5173`.
 - Never show values from `.env` or user secrets in the chat.
 
 ## Architecture
@@ -72,7 +75,8 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 ## Tests
 
 - `TaskManager.Tests/ApiTests.cs`: `ApiFactory : WebApplicationFactory<Program>` runs the real API in-process with environment `Testing` and test JWT/admin settings. Only the database is replaced: in-memory SQLite (`EnsureCreated`) by default, or a fresh PostgreSQL database per test built with the real migrations when `TASKMANAGER_TEST_POSTGRES` is set (by `run-tests.ps1 -Postgres`).
-- 86 tests, all passing on PostgreSQL (97.3% line / 94.6% branch coverage).
+- 86 integration tests, all passing on PostgreSQL (97.3% line / 94.6% branch coverage, report made before the unit tests).
+- `TaskManager.Tests/Unit/`: 20 unit tests for `ProjectService`, `TaskService` and `UserService` with Moq mocks of the repositories, `IEncryptionUtil`, `ITokenService` and `IMapper`. `TestData.Context()` gives a SQLite context that is never opened: with mocked repositories nothing is tracked, so `SaveChangesAsync` returns 0. Methods that query `TaskManagerContext` directly (`SignUpAsync`, `AdminUpdateAsync`, `DeleteAsync` of `UserService`) are covered only by the integration tests.
 
 ## Logging
 
