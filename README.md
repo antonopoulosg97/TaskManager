@@ -252,6 +252,39 @@ It starts its own temporary database on port 5434 and removes it afterwards, so 
 
 Latest report on PostgreSQL, made before the unit tests were added: 86 of 86 tests passing, 97.3% of lines and 94.6% of branches covered.
 
+### Postman
+
+The `postman/` folder has a Postman collection with a request for every endpoint, and an environment with its variables. The requests run against the Docker deploy at `http://localhost:8081`.
+
+1. Start the API with Docker, as described in [Build and deploy with Docker](#build-and-deploy-with-docker).
+2. In Postman, click **Import** and choose both files in `postman/`.
+3. Select the **TaskManager Docker** environment in the top right corner.
+4. In the environment, fill in `adminUsername` and `adminPassword` with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` from your `.env`, and save.
+5. Run the requests in order, from top to bottom.
+
+The collection sends `{{token}}` as a Bearer token on every request. The two requests marked "as employee" send `{{employeeToken}}`, and "Request without token" sends none. After a request returns a value that later requests need, copy it from the response into the environment:
+
+| Request | Copy | Into |
+|---|---|---|
+| Register employee | `uuid` | `userUuid` |
+| Login admin | `token` | `token` |
+| Login employee | `token` | `employeeToken` |
+| Get all users | `uuid` of the admin | `adminUuid` |
+| Create project | `uuid` | `projectUuid` |
+| Create task | `uuid` | `taskUuid` |
+
+After **Change my password**, set `employeePassword` to the new password (`Employee#456`) if you want to log in as the employee again.
+
+| Folder | Requests | What they show |
+|---|---|---|
+| Auth | Register, login as admin and employee, wrong password (401), request without token (401) | Sign-up, login and that protected routes need a token |
+| Users | List users, get a user, update own profile, change own password, admin changes a role | Own-profile routes and admin-only routes |
+| Projects | Create, same name again (409), list with paging and sorting, get, update, leave, join | Project rules: unique names, members, join and leave |
+| Tasks | Create, get, update | Task members must be project members; the creator stays a member |
+| Cleanup | Delete task, delete project, get deleted project (404), delete user | Soft deletes. The database ends as it started, so the collection can run again |
+
+Tokens expire after 60 minutes. If requests start returning 401, send **Login admin** again and copy the new token.
+
 ## Architecture
 
 ### Layers
@@ -288,6 +321,7 @@ Supporting folders:
 | `Handlers/` | Global exception handler |
 | `Migrations/` | EF Core migrations that build the database |
 | `TaskManager.Tests/` | Integration tests, unit tests (`Unit/`) and the report script |
+| `postman/` | Postman collection and environment for manual API testing |
 | `Dockerfile`, `docker-compose.yml` | Docker image of the API and the two containers (API and PostgreSQL) |
 
 ### Domain model

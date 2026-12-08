@@ -33,6 +33,7 @@ docker compose up -d --build                         # deploy: API (Production, 
 - PostgreSQL tests + PDF report (`TaskManager.Tests/TestReport.pdf`): `powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgres`. It starts its own temporary container `taskmanager-test-db` on port 5434 and never touches `taskmanager-db`.
 - In Development, or when `Swagger:Enabled` is true (set in the Docker deploy): OpenAPI at `/openapi/v1.json`, Swagger UI at `/swagger` (Bearer scheme, paste only the token).
 - `TaskManager/TaskManager.http` holds ad-hoc HTTP requests.
+- `postman/`: collection (24 requests in folders Auth, Users, Projects, Tasks, Cleanup, against the Docker deploy) and environment `TaskManager Docker`. The user runs it by hand, copying tokens and UUIDs into variables: no `pm.*` scripts, by the user's choice. Requests 8–9 use `{{employeeToken}}`, "Request without token" uses No Auth, the rest inherit `{{token}}`. Postman exports no variable values, so the committed environment file has only the non-secret values filled in by hand (`baseUrl`, `employeeUsername`, `employeePassword`); never commit admin passwords or tokens there.
 
 ## Configuration and secrets
 
