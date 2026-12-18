@@ -3,3 +3,4 @@
 .env
 .vs
 TaskManager.Tests
+client/
