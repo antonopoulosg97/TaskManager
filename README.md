@@ -1,10 +1,11 @@
-# TaskManager API
+# TaskManager
 
-A REST API for managing projects, tasks and users, with JWT authentication and capability-based permissions.
+An app for managing projects, tasks and users. It has two parts:
 
-Built with ASP.NET Core (.NET 10), Entity Framework Core and PostgreSQL 18.
+- **API** (the [`TaskManager`](TaskManager) folder): a REST API with JWT authentication and capability-based permissions, built with ASP.NET Core (.NET 10), Entity Framework Core and PostgreSQL 18.
+- **Frontend** (the [`client`](client) folder): a React app built with TypeScript, Vite, Tailwind CSS and React Router. See [Frontend](#frontend).
 
-There are two ways to run it:
+There are two ways to run the API:
 
 - [Build and deploy with Docker](#build-and-deploy-with-docker): the API and the database run in containers, in the Production environment. Only Docker is needed.
 - [Local development](#local-development): the database runs in Docker and the API runs on your machine with `dotnet run`, in the Development environment.
@@ -19,6 +20,7 @@ There are two ways to run it:
     ```bash
     dotnet tool install --global dotnet-ef
     ```
+- For the frontend: [Node.js](https://nodejs.org/) 22 or later.
 
 ## Build and deploy with Docker
 
@@ -151,6 +153,44 @@ Each route shows its description and its possible responses.
 ### Connecting a frontend
 
 Browsers only allow calls from the address in the `Cors:Origin` setting. Without it the API allows `http://localhost:5173`. In Docker the address comes from `CORS_ORIGIN` in `.env`.
+
+## Frontend
+
+The frontend is in the [`client`](client) folder. It is a work in progress: the pages show mock data and are not connected to the API yet.
+
+Built with React 19, TypeScript, Vite, Tailwind CSS v4 and React Router.
+
+### Run it
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. This is the address the API allows by default (see [Connecting a frontend](#connecting-a-frontend)).
+
+### Pages
+
+| Route | Page |
+|---|---|
+| `/login` | Sign in |
+| `/register` | Create an account |
+| `/projects` | Projects list, with sorting and pagination kept in the URL |
+| `/projects/:uuid` | A project's details, members and tasks |
+
+### Folder structure
+
+The code is organised by feature:
+
+```
+client/src/
+├── features/       auth, projects: the pages and components of each feature
+├── components/     shared components: layout (Header, Footer) and ui (Button, Pagination, badges)
+├── pages/          pages that belong to no feature (Not Found)
+├── types/api.ts    TypeScript types that match the API's DTOs
+└── utils/          helpers, such as date formatting
+```
 
 ## Using the API
 
