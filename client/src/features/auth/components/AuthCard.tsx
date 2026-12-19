@@ -1,4 +1,5 @@
 import type {ReactNode} from "react";
+import Card from "../../../components/ui/Card.tsx";
 
 
 interface AuthCardProps {
@@ -10,10 +11,10 @@ const AuthCard =({title, children} : AuthCardProps) => {
 
     return (
         <>
-            <div className="w-full max-w-sm p-8 bg-surface rounded-md shadow-lg  ">
+            <Card addClass="w-full max-w-sm p-8">
                 <h1 className="text-2xl text-center">{title}</h1>
                 {children}
-            </div>
+            </Card>
         </>
     )
 }

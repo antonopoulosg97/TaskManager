@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import StatusBadge from "../../../components/ui/StatusBadge.tsx";
 import { formatDate} from "../../../utils/formatDate.ts";
-import type {ProjectReadOnly} from "../schemas.ts";
+import type {ProjectReadOnly} from "../schema.ts";
 
 interface ProjectCardProps {
     project: ProjectReadOnly;
@@ -17,7 +17,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
     return (
         <Link
             to={`/projects/${project.uuid}`}
-            className="bg-white rounded-lg shadow-md p-6 flex flex-col gap-3 hover:shadow-lg transition-shadow"
+            className="bg-surface rounded-lg shadow-md p-6 flex flex-col gap-3 hover:shadow-lg transition-shadow"
         >
             <div className="flex justify-between items-start gap-2">
                 <h3 className="font-bold text-lg">{project.name}</h3>

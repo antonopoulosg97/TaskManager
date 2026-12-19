@@ -4,7 +4,7 @@ import ProjectCard from "../components/ProjectCard.tsx";
 import Pagination from "../../../components/ui/Pagination.tsx";
 import SortDropDown from "../components/SortDropDown.tsx";
 import { MOCK_PROJECTS } from "../mockProjects.ts"
-import type {ProjectReadOnly} from "../schemas.ts";
+import type {ProjectReadOnly} from "../schema.ts";
 import type {WorkStatus} from "../../../schemas/common.ts";
 
 const PAGE_SIZE = 9;
@@ -48,15 +48,15 @@ const ProjectsPage = () => {
 
     return (
         <div className="flex-1 flex flex-col container mx-auto px-4 py-8">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center  mb-6">
                 <h2 className="text-2xl font-bold">Projects</h2>
                 <div className="flex items-center gap-3">
                     <SortDropDown sortBy={sortBy} />
-                    <Button label="Create Project" variant="login"  />
+                    <Button label="Create Project" variant="primary"  />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-6">
                 {pageProjects.map((project) => (
                     <ProjectCard key={project.uuid} project={project} />
                 ))}

@@ -1,4 +1,4 @@
-import type {ProjectDetails} from "./schemas.ts";
+import type {ProjectDetails} from "./schema.ts";
 
 
 const giorgos = { uuid: "u1", username: "giorgos", firstname: "Giorgos", lastname: "Antonopoulos", phoneNumber: null };
