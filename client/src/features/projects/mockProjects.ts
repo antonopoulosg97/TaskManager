@@ -1,10 +1,11 @@
-import type { ProjectDetailsDTO } from "../../types/api";
+import type {ProjectDetails} from "./schemas.ts";
+
 
 const giorgos = { uuid: "u1", username: "giorgos", firstname: "Giorgos", lastname: "Antonopoulos", phoneNumber: null };
 const maria   = { uuid: "u2", username: "maria",   firstname: "Maria",   lastname: "Papadopoulou", phoneNumber: null };
 const nikos   = { uuid: "u3", username: "nikos",   firstname: "Nikos",   lastname: "Georgiou",     phoneNumber: null };
 
-export const MOCK_PROJECTS: ProjectDetailsDTO[] = [
+export const MOCK_PROJECTS: ProjectDetails[] = [
     {
         uuid: "p1",
         name: "Website Redesign",
