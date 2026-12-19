@@ -2,9 +2,10 @@ import { useSearchParams } from "react-router";
 import Button from "../../../components/ui/Button.tsx";
 import ProjectCard from "../components/ProjectCard.tsx";
 import Pagination from "../../../components/ui/Pagination.tsx";
-import type { ProjectReadOnlyDTO, WorkStatus } from "../../../types/api.ts";
 import SortDropDown from "../components/SortDropDown.tsx";
 import { MOCK_PROJECTS } from "../mockProjects.ts"
+import type {ProjectReadOnly} from "../schemas.ts";
+import type {WorkStatus} from "../../../schemas/common.ts";
 
 const PAGE_SIZE = 9;
 
@@ -16,7 +17,7 @@ const STATUS_ORDER: Record<WorkStatus, number> = {
 };
 
 // προσωρινό: όταν έρθει το API, την ταξινόμηση θα την κάνει ο server
-const sortProjects = (projects: ProjectReadOnlyDTO[], sortBy: string) => {
+const sortProjects = (projects: ProjectReadOnly[], sortBy: string) => {
     const copy = [...projects];
 
     if (sortBy === "DueDate") {
@@ -51,7 +52,7 @@ const ProjectsPage = () => {
                 <h2 className="text-2xl font-bold">Projects</h2>
                 <div className="flex items-center gap-3">
                     <SortDropDown sortBy={sortBy} />
-                    <Button label="+ New Project"  />
+                    <Button label="Create Project" variant="login"  />
                 </div>
             </div>
 

@@ -1,4 +1,5 @@
-import type { ProjectTaskPriority } from "../../types/api";
+import type {ProjectTaskPriority} from "../../schemas/common.ts";
+
 
 const PRIORITY: Record<ProjectTaskPriority, { label: string; className: string }> = {
     Low:      { label: "Low",      className: "bg-gray-100 text-gray-600" },

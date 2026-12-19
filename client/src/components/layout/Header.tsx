@@ -35,7 +35,7 @@ const Header = () => {
 
     return (
         <>
-            <header className="bg-slate-800 fixed shadow-md w-full z-50">
+            <header className="bg-brand fixed shadow-md w-full z-50">
                <div className="container mx-auto px-4 h-16  flex items-center justify-between">
                    <nav className="flex gap-4 text-white font-bold text-xl ">
                        <a href="/projects" className="text-white ">TaskManager</a>

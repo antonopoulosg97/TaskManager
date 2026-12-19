@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+@theme {
+    --color-brand: #321857;
+    --color-brand-secondary: #F3EEFF;
+
+    --color-button-primary: #5263FA;
+
+    --color-surface: #FCFAFF;
+
+}

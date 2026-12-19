@@ -33,7 +33,7 @@ const ProjectDetailsPage = () => {
 
                        <div className="flex items-center justify-between border-t pt-4">
                            <p className="font-medium">Tasks ({project.tasks.length})</p>
-                           <Button label="+ Add Task"  variant="secondary"/>
+                           <Button label="Create Task"  variant="secondary"/>
                        </div>
 
                        {project.tasks.length === 0 ? (

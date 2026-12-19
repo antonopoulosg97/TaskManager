@@ -1,10 +1,11 @@
 import { Link } from "react-router";
-import type { ProjectReadOnlyDTO } from "../../../types/api.ts";
+
 import StatusBadge from "../../../components/ui/StatusBadge.tsx";
 import { formatDate} from "../../../utils/formatDate.ts";
+import type {ProjectReadOnly} from "../schemas.ts";
 
 interface ProjectCardProps {
-    project: ProjectReadOnlyDTO;
+    project: ProjectReadOnly;
 }
 
 const MAX_AVATARS = 4;

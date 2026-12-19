@@ -1,4 +1,5 @@
-import type { WorkStatus } from "../../types/api.ts";
+import type {WorkStatus} from "../../schemas/common.ts";
+
 
 const STATUS: Record<WorkStatus, { label: string; className: string }> = {
     Todo:       { label: "To do",       className: "bg-gray-100 text-gray-700" },
