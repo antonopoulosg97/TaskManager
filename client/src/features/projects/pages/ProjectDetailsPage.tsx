@@ -3,10 +3,10 @@ import {Link, useParams} from "react-router";
 import { MOCK_PROJECTS } from "../mockProjects.ts";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
 import Button from "../../../components/ui/Button.tsx";
-import { SquarePen, Trash, SquareArrowLeftExit, SquareArrowRightEnter } from "lucide-react";
 import TaskList from "../../tasks/components/TaskList.tsx";
 import Card from "../../../components/ui/Card.tsx";
-import ProjectSidebar from "../components/ProjectSidebar.tsx";
+import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
+import ProjectActions from "../components/ProjectActions.tsx";
 
 
 const ProjectDetailsPage = () => {
@@ -30,15 +30,7 @@ const ProjectDetailsPage = () => {
                     <Link to="/projects" className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <div className="flex items-center gap-2">
-                        {isManager && (
-                            isMember
-                                ? <Button label="Leave" variant="leave" type="button" icon={<SquareArrowLeftExit size={16} />} />
-                                : <Button label="Join" variant="join" type="button" icon={<SquareArrowRightEnter size={16} />} />
-                        )}
-                        <Button label="Edit" variant="edit" type="button" icon={<SquarePen size={16} />} />
-                        <Button label="Delete" variant="delete" type="button" icon={<Trash size={16} />} />
-                    </div>
+                    <ProjectActions isManager={isManager} isMember={isMember} />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
@@ -63,7 +55,13 @@ const ProjectDetailsPage = () => {
                    </Card>
 
 
-                    <ProjectSidebar project={project} />
+                    <DetailsSidebar
+                        dueDate={project.dueDate}
+                        members={project.members}
+                        createdBy={project.createdBy}
+                        createdAt={project.createdAt}
+                        membersLabel="Members"
+                    />
                 </div>
             </div>
         </>

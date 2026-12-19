@@ -10,13 +10,19 @@ const STATUS: Record<WorkStatus, { label: string; className: string }> = {
 
 interface StatusBadgeProps {
     status: WorkStatus;
+    size?: "sm" | "md";
 }
 
-const StatusBadge = ({ status }: StatusBadgeProps) => {
+const SIZES = {
+    sm: "text-xs px-2 py-0.5",
+    md: "text-sm px-3 py-1",
+};
+
+const StatusBadge = ({ status, size = "sm" }: StatusBadgeProps) => {
     const { label, className } = STATUS[status];
 
     return (
-        <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${className}`}>
+        <span className={`rounded-full font-medium whitespace-nowrap ${SIZES[size]} ${className}`}>
             {label}
         </span>
     );

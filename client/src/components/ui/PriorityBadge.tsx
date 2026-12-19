@@ -10,13 +10,20 @@ const PRIORITY: Record<ProjectTaskPriority, { label: string; className: string }
 
 interface PriorityBadgeProps {
     priority: ProjectTaskPriority;
+    size?: "sm" | "md";
 }
 
-const PriorityBadge = ({ priority }: PriorityBadgeProps) => {
+const SIZES = {
+    sm: "text-xs px-2 py-0.5",
+    md: "text-sm px-3 py-1",
+};
+
+const PriorityBadge = ({ priority,size = "sm" }: PriorityBadgeProps) => {
     const { label, className } = PRIORITY[priority];
 
+
     return (
-        <span className={`px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${className}`}>
+        <span className={`rounded-full font-medium whitespace-nowrap ${SIZES[size]} ${className}`}>
             {label}
         </span>
     );
