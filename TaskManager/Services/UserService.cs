@@ -59,8 +59,8 @@ namespace TaskManager.Services
                     throw new InvalidArgumentException("Role", "Cannot remove the ADMIN role from the last admin.");
             }
 
-            user.Firstname = dto.Firstname!;
-            user.Lastname = dto.Lastname!;
+            user.Firstname = dto.Firstname!.Trim();
+            user.Lastname = dto.Lastname!.Trim();
             user.PhoneNumber = dto.PhoneNumber;
             user.Role = newRole;   // also sets RoleId, and gives the mapper Role.Name
 
@@ -170,11 +170,12 @@ namespace TaskManager.Services
 
         public async Task<TokenDTO> SignInAsync(SignInDTO dto, CancellationToken ct = default)
         {
-            User? user = await _userRepository.GetByUsernameAsync(dto.Username!, ct);
+            string username = dto.Username!.Trim();
+            User? user = await _userRepository.GetByUsernameAsync(username, ct);
 
             if (user is null || !_encryptionUtil.IsValidPassword(dto.Password!, user.Password))
             {
-                _logger.LogWarning("Failed sign-in attempt for username {Username}", dto.Username);
+                _logger.LogWarning("Failed sign-in attempt for username {Username}", username);
                 throw new EntityNotAuthorizedException("User", "Invalid username or password.");
             }
             _logger.LogInformation("User {Uuid} signed in", user.Uuid);
@@ -183,18 +184,18 @@ namespace TaskManager.Services
 
         public async Task<UserReadOnlyDTO> SignUpAsync(SignUpDTO dto)
         {
-
-            if (await _userRepository.UsernameExistsAsync(dto.Username!))
-                throw new EntityAlreadyExistsException("User", $"Username {dto.Username} already exists.");
+            string username = dto.Username!.Trim();
+            if (await _userRepository.UsernameExistsAsync(username))
+                throw new EntityAlreadyExistsException("User", $"Username {username} already exists.");
 
             Role employeeRole = await _taskManagerContext.Roles
                 .SingleAsync(r => r.Name == "EMPLOYEE");
             User user = new()
             {
-                Username = dto.Username!,
+                Username = username,
                 Password = _encryptionUtil.Encrypt(dto.Password!),
-                Firstname = dto.Firstname!,
-                Lastname = dto.Lastname!,
+                Firstname = dto.Firstname!.Trim(),
+                Lastname = dto.Lastname!.Trim(),
                 PhoneNumber = dto.PhoneNumber,
                 Role = employeeRole
             };
@@ -209,8 +210,8 @@ namespace TaskManager.Services
         {
             User user = await _userRepository.GetByUuidAsync(uuid)
                 ?? throw new EntityNotFoundException("User", $"User with uuid {uuid} not found.");
-            user.Firstname = dto.Firstname!;
-            user.Lastname = dto.Lastname!;
+            user.Firstname = dto.Firstname!.Trim();
+            user.Lastname = dto.Lastname!.Trim();
             user.PhoneNumber = dto.PhoneNumber;
             _userRepository.Update(user);
             await _taskManagerContext.SaveChangesAsync();
