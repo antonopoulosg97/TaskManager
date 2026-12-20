@@ -6,7 +6,7 @@ import Button from "../../../components/ui/Button.tsx";
 import TaskList from "../../tasks/components/TaskList.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
-import ProjectActions from "../components/ProjectActions.tsx";
+import ProjectActions from "../../../components/ui/DetailsActions.tsx";
 
 
 const ProjectDetailsPage = () => {

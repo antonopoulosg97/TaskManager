@@ -20,14 +20,14 @@ const DetailsSidebar = ({ status, priority, dueDate, members, createdBy, created
     return (
         <Card addClass="space-y-4">
             {status && (
-                <div className="border-b flex items-center justify-between">
+                <div className="border-b flex items-center justify-between py-1">
                     <p className="text-xl">Status</p>
                     <StatusBadge status={status} size={badgeSize} />
                 </div>
             )}
 
             {priority && (
-                <div className="border-b flex items-center justify-between">
+                <div className="border-b flex items-center justify-between py-1">
                     <p className="text-xl">Priority</p>
                     <PriorityBadge priority={priority} size={badgeSize} />
                 </div>

@@ -22,7 +22,7 @@ const TaskList = ({ tasks }: TaskListProps) => {
             <div className="flex items-center justify-between px-2 pb-2 text-xs text-gray-500 ">
                 <span>Title</span>
                 <div className="flex items-center gap-2">
-                    <span className="w-24 text-center">Due</span>
+                    <span className="hidden sm:block w-24 text-center">Due</span>
                     <span className="w-20 text-center">Priority</span>
                     <span className="w-24 text-center">Status</span>
                 </div>
@@ -38,7 +38,7 @@ const TaskList = ({ tasks }: TaskListProps) => {
                             <span>{task.name}</span>
 
                             <div className="flex items-center gap-2">
-                                <span className="w-24 text-center text-xs text-gray-500">
+                                <span className="hidden sm:block w-24 text-center text-xs text-gray-500">
                                     {task.dueDate ? formatDate(task.dueDate) : "—"}
                                 </span>
                                 <div className="w-20 flex justify-center">
