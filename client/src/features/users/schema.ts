@@ -13,5 +13,53 @@ export const userReadOnlySchema = userSummarySchema.extend({
     createdAt: z.string(),
 });
 
+export const profileFormSchema = z.object({
+    firstname: z.string().trim()
+        .min(2, "Firstname must be between 2 and 30 characters.")
+        .max(30, "Firstname must be between 2 and 30 characters."),
+    lastname: z.string().trim()
+        .min(2, "Lastname must be between 2 and 40 characters.")
+        .max(40, "Lastname must be between 2 and 40 characters."),
+    phoneNumber: z.string().trim()
+        .refine((value) => value === "" || (value.length >= 10 && value.length <= 15),
+            "Phone number must be between 10 and 15 characters."),
+});
+
+export const passwordSchema = z.string()
+    .min(8, "Password must be between 8 and 72 characters.")
+    .max(72, "Password must be between 8 and 72 characters.")
+    .regex(/(?=.*?[A-Z])(?=.*?[a-z])(?=.*?\d)(?=.*?\W)/,
+        "Password must contain at least one uppercase, one lowercase, one digit, and one special character");
+
+export const registerSchema = profileFormSchema.extend({
+    username: z.string().trim()
+        .min(2, "Username must be between 2 and 50 characters.")
+        .max(50, "Username must be between 2 and 50 characters."),
+    password: passwordSchema,
+    confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+});
+
+export const changePasswordSchema = z.object({
+    oldPassword: z.string().min(1, "Current password is required."),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+});
+
+export const loginSchema = z.object({
+    username: z.string().trim().min(1, "Username is required."),
+    password: z.string().min(1, "Password is required."),
+});
+
+
+export type LoginValues = z.infer<typeof loginSchema>;
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+export type ProfileFormValues = z.infer<typeof profileFormSchema>;
+export type RegisterValues = z.infer<typeof registerSchema>;
 export type UserSummary = z.infer<typeof userSummarySchema>;
 export type UserReadOnly = z.infer<typeof userReadOnlySchema>;
