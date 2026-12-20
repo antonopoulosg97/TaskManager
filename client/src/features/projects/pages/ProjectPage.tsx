@@ -48,7 +48,7 @@ const ProjectsPage = () => {
 
     return (
         <div className="flex-1 flex flex-col container mx-auto px-4 py-8">
-            <div className="flex justify-between items-center  mb-6">
+            <div className="flex flex-col gap-3 min-[405px]:flex-row min-[400px]:justify-between min-[405px]:items-center mb-6">
                 <h2 className="text-2xl font-bold">Projects</h2>
                 <div className="flex items-center gap-3">
                     <SortDropDown sortBy={sortBy} />

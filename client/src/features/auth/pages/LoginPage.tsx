@@ -6,7 +6,7 @@ import {Link} from "react-router";
 const LoginPage = () => {
     return (
         <>
-            <div className="flex-1  flex items-start justify-center pt-40">
+            <div className="flex-1  flex items-center justify-center py-10">
                 <AuthCard title="Welcome to TaskManager">
                         <form  className="flex flex-col items-center gap-4 mt-4">
                             <FormInput id="username" label="Username" autoComplete="username" type="text"/>

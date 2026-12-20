@@ -10,7 +10,7 @@ const Header = () => {
     const user = { firstname: "giorgos" };
     const initial = user.firstname[0].toUpperCase();
 
-    const isLoggedIn = false;
+    const isLoggedIn = true;
 
     const toggleOpen = () => {
         setIsOpen(prev => !prev);
@@ -37,12 +37,13 @@ const Header = () => {
         <>
             <header className="bg-brand fixed shadow-md w-full z-50">
                <div className="container mx-auto px-4 h-16  flex items-center justify-between">
-                   <nav className="flex gap-4 text-white font-bold text-xl ">
+                   <nav className="flex gap-4 text-white  font-bold text-xl ">
                        <a href="/projects" className="text-white ">TaskManager</a>
                    </nav>
                    <nav ref={menuRef} className="relative flex gap-4 text-white font-medium">
+
                        {isLoggedIn ? (
-                       <button className="flex items-center justify-center w-10 h-10 rounded-full cursor-pointer bg-gray-500 text-xl"
+                       <button className="flex items-center justify-center w-10 h-10 rounded-full cursor-pointer bg-brand-secondary text-brand text-xl"
                        onClick={toggleOpen}
                        >
                            {initial}

@@ -6,6 +6,7 @@ import ProjectPage from "./features/projects/pages/ProjectPage.tsx";
 import ProjectDetailsPage from "./features/projects/pages/ProjectDetailsPage.tsx";
 import TaskDetailsPage from "./features/tasks/pages/TaskDetailsPage.tsx";
 import PageNotFound from "./pages/PageNotFound.tsx";
+import MyProfilePage from "./features/users/pages/MyProfilePage.tsx";
 
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
                 <Route path="projects" element={<ProjectPage />} />
                 <Route path="projects/:uuid" element={<ProjectDetailsPage />} />
                 <Route path="tasks/:uuid" element={<TaskDetailsPage />} />
+                <Route path="profile" element={<MyProfilePage />} />
 
 
                 <Route path="*" element={<PageNotFound />} />

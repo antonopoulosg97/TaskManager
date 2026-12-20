@@ -26,11 +26,11 @@ const ProjectDetailsPage = () => {
     return (
         <>
             <div className="container mx-auto py-8 px-4 ">
-                <div className="flex justify-between items-center py-2 mb-2 px-4 ">
+                <div className="flex flex-col items-start gap-3 min-[400px]:flex-row min-[400px]:justify-between min-[400px]:items-center py-2 mb-2 px-4">
                     <Link to="/projects" className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <ProjectActions isManager={isManager} isMember={isMember} />
+                    <ProjectActions isManager={isManager} isMember={isMember}  />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">

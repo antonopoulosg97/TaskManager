@@ -6,7 +6,7 @@ import {Link} from "react-router";
 const RegisterPage = () => {
     return (
         <>
-            <div className="flex-1  flex items-start justify-center pt-16">
+            <div className="flex-1  flex items-center justify-center  ">
                 <AuthCard title="Create your account">
                     <form  className="flex flex-col items-center gap-4 mt-4">
                         <FormInput id="username" label="Username" autoComplete="username" type="text"/>
