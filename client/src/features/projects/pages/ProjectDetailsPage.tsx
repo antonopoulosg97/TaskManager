@@ -6,7 +6,7 @@ import Button from "../../../components/ui/Button.tsx";
 import TaskList from "../../tasks/components/TaskList.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
-import ProjectActions from "../../../components/ui/DetailsActions.tsx";
+import DetailsActions from "../../../components/ui/DetailsActions.tsx";
 
 
 const ProjectDetailsPage = () => {
@@ -19,6 +19,9 @@ const ProjectDetailsPage = () => {
     const handleCreateTask = () => {
         navigate(`/projects/${uuid}/tasks/new`);
     };
+    const handleEditProject = () => {
+        navigate(`/projects/${uuid}/edit`)
+    }
 
     if (!project) {
         return <PageNotFound/>
@@ -37,7 +40,7 @@ const ProjectDetailsPage = () => {
                     <Link to="/projects" className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <ProjectActions isManager={isManager} isMember={isMember}  />
+                    <DetailsActions isManager={isManager} isMember={isMember} onEdit={handleEditProject} />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">

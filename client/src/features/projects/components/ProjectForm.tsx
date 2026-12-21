@@ -34,6 +34,10 @@ const ProjectForm = ({title, defaultValues, users, creatorUuid, showStatus, butt
         resolver: zodResolver(projectFormSchema),
         defaultValues: defaultValues,
     });
+    const sortedUsers = [
+        ...users.filter((user) => user.uuid === creatorUuid),
+        ...users.filter((user) => user.uuid !== creatorUuid),
+    ];
 
     return (
         <>
@@ -99,10 +103,9 @@ const ProjectForm = ({title, defaultValues, users, creatorUuid, showStatus, butt
                                     className="w-full border border-gray-300 rounded-full pl-9 pr-2 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
                                 />
                             </div>
-                            {users.map((user) => {
+                            {sortedUsers.map((user) => {
                                 const fullName = `${user.firstname} ${user.lastname}`.toLowerCase();
                                 const isVisible = fullName.includes(search.toLowerCase());
-
                                 return (
                                     <label key={user.uuid} className={`flex items-center gap-2 cursor-pointer ${isVisible ? "" : "hidden"}`}>
                                         {user.uuid === creatorUuid ? (

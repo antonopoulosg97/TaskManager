@@ -11,6 +11,7 @@ import ChangePasswordPage from "./features/users/pages/ChangePasswordPage.tsx";
 import CreateTaskPage from "./features/tasks/pages/CreateTaskPage.tsx";
 import EditTaskPage from "./features/tasks/pages/EditTaskPage.tsx";
 import CreateProjectPage from "./features/projects/pages/CreateProjectPage.tsx";
+import EditProjectPage from "./features/projects/pages/EditProjectPage.tsx";
 
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
                 <Route path="projects" element={<ProjectPage />} />
                 <Route path="projects/new" element={<CreateProjectPage />} />
                 <Route path="projects/:uuid" element={<ProjectDetailsPage />} />
+                <Route path="projects/:uuid/edit" element={<EditProjectPage />} />
                 <Route path="projects/:uuid/tasks/new" element={<CreateTaskPage />} />
                 <Route path="tasks/:uuid" element={<TaskDetailsPage />} />
                 <Route path="tasks/:uuid/edit" element={<EditTaskPage />} />

@@ -1,7 +1,7 @@
 import Card from "../../../components/ui/Card.tsx";
 import TextField from "../../users/components/TextField.tsx";
 import Button from "../../../components/ui/Button.tsx";
-import {SquarePlus, X} from "lucide-react";
+import { X} from "lucide-react";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {taskFormSchema, type TaskFormValues} from "../schema.ts";
