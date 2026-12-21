@@ -25,5 +25,18 @@ export const taskReadOnlySchema = z.object({
     projectName: z.string(),
 });
 
+export const taskFormSchema = z.object({
+    name: z.string().trim()
+        .min(2, "Name must be between 2 and 60 characters.")
+        .max(60, "Name must be between 2 and 60 characters."),
+    description: z.string().trim()
+        .max(400, "Description must be maximum 400 characters."),
+    priority: projectTaskPrioritySchema,
+    status: workStatusSchema,
+    dueDate: z.string(),
+    membersUuids: z.array(z.string()),
+});
+
+export type TaskFormValues  = z.infer<typeof taskFormSchema>;
 export type TaskSummary = z.infer<typeof taskSummarySchema>;
 export type TaskReadOnly = z.infer<typeof taskReadOnlySchema>;

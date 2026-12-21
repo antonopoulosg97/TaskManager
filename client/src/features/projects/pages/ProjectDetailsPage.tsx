@@ -1,5 +1,5 @@
 import StatusBadge from "../../../components/ui/StatusBadge.tsx";
-import {Link, useParams} from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import { MOCK_PROJECTS } from "../mockProjects.ts";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
 import Button from "../../../components/ui/Button.tsx";
@@ -14,12 +14,19 @@ const ProjectDetailsPage = () => {
     const { uuid } = useParams();
     const project = MOCK_PROJECTS.find((p) => p.uuid === uuid);
 
+    const navigate = useNavigate();
+
+    const handleCreateTask = () => {
+        navigate(`/projects/${uuid}/tasks/new`);
+    };
+
     if (!project) {
         return <PageNotFound/>
     }
 
     const isManager = true;   // προσωρινό, μέχρι το login
     const isMember = false;   // προσωρινό
+
 
 
 
@@ -48,7 +55,7 @@ const ProjectDetailsPage = () => {
 
                        <div className="flex items-center justify-between border-t pt-4">
                            <p className="font-medium">Tasks ({project.tasks.length})</p>
-                           <Button label="Create Task"  variant="secondary" />
+                           <Button label="Create Task" onClick={handleCreateTask}  variant="secondary" />
                        </div>
 
                        <TaskList tasks={project.tasks} />
