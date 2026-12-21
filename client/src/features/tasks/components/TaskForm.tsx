@@ -6,17 +6,20 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {taskFormSchema, type TaskFormValues} from "../schema.ts";
 import type {UserSummary} from "../../users/schema.ts";
+import type {ReactNode} from "react";
 
 interface TaskFormProps {
     title: string;
     defaultValues: TaskFormValues;
     projectMembers: UserSummary[];
     showStatus: boolean;
+    buttonLabel: string;
+    buttonIcon: ReactNode;
     onSubmit: (data: TaskFormValues) => void;
     onCancel: () => void;
 }
 
-const TaskForm = ({title, defaultValues, projectMembers, showStatus, onSubmit, onCancel}: TaskFormProps) => {
+const TaskForm = ({title, defaultValues, projectMembers, showStatus, buttonLabel, buttonIcon, onSubmit, onCancel}: TaskFormProps) => {
 
     const {
         register,
@@ -45,7 +48,7 @@ const TaskForm = ({title, defaultValues, projectMembers, showStatus, onSubmit, o
                         id="description"
                         rows={4}
                         {...register("description")}
-                        className={`[scrollbar-width:none] border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 ${errors.description ? "border-red-500" : "border-gray-300"}`}
+                        className={`scrollbar-none border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 ${errors.description ? "border-red-500" : "border-gray-300"}`}
                     />
                     {errors.description && <p className="text-sm text-red-600">{errors.description.message}</p>}
                 </div>
@@ -109,7 +112,7 @@ const TaskForm = ({title, defaultValues, projectMembers, showStatus, onSubmit, o
                 </div>
 
                 <div className="flex justify-center gap-4">
-                    <Button label="Create" variant="join" type="submit" icon={<SquarePlus size={16} />} />
+                    <Button label={buttonLabel} variant="join" type="submit" icon={buttonIcon} />
                     <Button label="Cancel" onClick={onCancel} variant="delete" type="button" icon={<X size={16} />} />
                 </div>
             </form>

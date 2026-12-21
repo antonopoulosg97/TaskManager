@@ -1,17 +1,22 @@
-import {Link, useParams} from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
 import { MOCK_TASKS } from "../mockTasks.ts";
-import ProjectActions from "../../../components/ui/DetailsActions.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
+import DetailsActions from "../../../components/ui/DetailsActions.tsx";
 
 const TaskDetailsPage = () => {
 
+    const navigate = useNavigate();
     const { uuid } = useParams();
     const task = MOCK_TASKS.find((t) => t.uuid === uuid);
 
     if (!task) {
         return <PageNotFound/>
+    }
+
+    const handleEdit = () => {
+        navigate(`/tasks/${task.uuid}/edit`);
     }
 
 
@@ -22,7 +27,7 @@ const TaskDetailsPage = () => {
                     <Link to={`/projects/${task.projectUuid}`} className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <ProjectActions isManager={true}  />
+                    <DetailsActions isManager={true} onEdit={handleEdit} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

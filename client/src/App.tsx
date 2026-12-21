@@ -9,6 +9,8 @@ import PageNotFound from "./pages/PageNotFound.tsx";
 import MyProfilePage from "./features/users/pages/MyProfilePage.tsx";
 import ChangePasswordPage from "./features/users/pages/ChangePasswordPage.tsx";
 import CreateTaskPage from "./features/tasks/pages/CreateTaskPage.tsx";
+import EditTaskPage from "./features/tasks/pages/EditTaskPage.tsx";
+import CreateProjectPage from "./features/projects/pages/CreateProjectPage.tsx";
 
 
 function App() {
@@ -21,9 +23,11 @@ function App() {
                 <Route path="/" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="projects" element={<ProjectPage />} />
+                <Route path="projects/new" element={<CreateProjectPage />} />
                 <Route path="projects/:uuid" element={<ProjectDetailsPage />} />
                 <Route path="projects/:uuid/tasks/new" element={<CreateTaskPage />} />
                 <Route path="tasks/:uuid" element={<TaskDetailsPage />} />
+                <Route path="tasks/:uuid/edit" element={<EditTaskPage />} />
                 <Route path="profile" element={<MyProfilePage />} />
                 <Route path="profile/password" element={<ChangePasswordPage />} />
 

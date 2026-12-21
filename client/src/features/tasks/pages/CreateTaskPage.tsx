@@ -3,6 +3,7 @@ import PageNotFound from "../../../pages/PageNotFound.tsx";
 import {MOCK_PROJECTS} from "../../projects/mockProjects.ts";
 import TaskForm from "../components/TaskForm.tsx";
 import type {TaskFormValues} from "../schema.ts";
+import {SquarePlus} from "lucide-react";
 
 const EMPTY_TASK: TaskFormValues = {
     name: "",
@@ -38,6 +39,8 @@ const CreateTaskPage = () => {
                 title={`Create Task in ${project.name}`}
                 defaultValues={EMPTY_TASK}
                 projectMembers={project.members}
+                buttonLabel={"Create"}
+                buttonIcon={<SquarePlus size={16} />}
                 showStatus={false}
                 onSubmit={handleSubmit}
                 onCancel={handleCancel}

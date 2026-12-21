@@ -21,6 +21,17 @@ export const projectDetailsSchema = projectReadOnlySchema.extend({
     tasks: z.array(taskSummarySchema),
 });
 
+export const projectFormSchema = z.object({
+    name: z.string().trim()
+        .min(2, "Name must be between 2 and 60 characters.")
+        .max(60, "Name must be between 2 and 60 characters."),
+    description: z.string().trim()
+        .max(400, "Description must be maximum 400 characters." ),
+    status: workStatusSchema,
+    dueDate: z.string(),
+    membersUuids: z.array(z.string())
+});
 
+export type ProjectFormValues  = z.infer<typeof projectFormSchema>;
 export type ProjectReadOnly = z.infer<typeof projectReadOnlySchema>;
 export type ProjectDetails = z.infer<typeof projectDetailsSchema>;

@@ -5,7 +5,7 @@ import {Link, useNavigate} from "react-router";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {loginSchema, type LoginValues} from "../../users/schema.ts";
-import {MOCK_USER} from "../../users/MockUser.ts";
+import {MOCK_USER} from "../../users/mockUser.ts";
 
 const LoginPage = () => {
 

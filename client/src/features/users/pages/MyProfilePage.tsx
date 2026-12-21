@@ -1,5 +1,5 @@
 import Card from "../../../components/ui/Card.tsx";
-import {MOCK_USER} from "../MockUser.ts";
+import {MOCK_USER} from "../mockUser.ts";
 import TextField from "../components/TextField.tsx";
 import {formatDate} from "../../../utils/formatDate.ts";
 import Button from "../../../components/ui/Button.tsx";
