@@ -9,13 +9,15 @@ import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
 import {useState} from "react";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
+import {MOCK_USER} from "../../users/mockUser.ts";
 
 
 const ProjectDetailsPage = () => {
 
     const { uuid } = useParams();
-    const project = MOCK_PROJECTS.find((p) => p.uuid === uuid);
+    const [project, setProject] = useState(() => MOCK_PROJECTS.find((p) => p.uuid === uuid));
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [isLeaveOpen, setIsLeaveOpen] = useState(false);
 
     const navigate = useNavigate();
 
@@ -37,13 +39,45 @@ const ProjectDetailsPage = () => {
         navigate("/projects");
     };
 
+
+
     if (!project) {
         return <PageNotFound/>
     }
 
-    const isManager = true;   // προσωρινό, μέχρι το login
-    const isMember = false;   // προσωρινό
+    const handleJoin = () => {
+        const updatedProject = { ...project, members: [...project.members, MOCK_USER] };
 
+        const index = MOCK_PROJECTS.findIndex((p) => p.uuid === project.uuid);
+        MOCK_PROJECTS[index] = updatedProject;
+
+        setProject(updatedProject);
+    }
+
+    const handleOpenLeave = () => {
+        setIsLeaveOpen(true);
+    }
+    const handleCancelLeave = () => {
+        setIsLeaveOpen(false);
+    };
+    const handleLeave = () => {
+        // προσωρινό: όταν έρθει το API, εδώ θα γίνεται το POST /projects/{uuid}/leave
+        const updatedProject = {
+            ...project,
+            members: project.members.filter((member) => member.uuid !== MOCK_USER.uuid),
+            tasks: project.tasks.filter((task) => task.createdBy.uuid !== MOCK_USER.uuid),
+        };
+
+        const index = MOCK_PROJECTS.findIndex((p) => p.uuid === project.uuid);
+        MOCK_PROJECTS[index] = updatedProject;
+
+        setProject(updatedProject);
+        setIsLeaveOpen(false);
+    };
+
+    const isManager = true;   // προσωρινό, μέχρι το login
+    const isMember = project.members.some((member) => member.uuid === MOCK_USER.uuid);
+    const isCreator = project.createdBy.uuid === MOCK_USER.uuid;
 
 
 
@@ -54,7 +88,15 @@ const ProjectDetailsPage = () => {
                     <Link to="/projects" className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <DetailsActions isManager={isManager} isMember={isMember} onEdit={handleEditProject} onDelete={handleOpenDelete} />
+                    <DetailsActions
+                        isManager={isManager}
+                        isMember={isMember}
+                        onEdit={handleEditProject}
+                        onDelete={handleOpenDelete}
+                        onJoin={handleJoin}
+                        onLeave={handleOpenLeave}
+                        isCreator={isCreator}
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
@@ -72,7 +114,10 @@ const ProjectDetailsPage = () => {
 
                        <div className="flex items-center justify-between border-t pt-4">
                            <p className="font-medium">Tasks ({project.tasks.length})</p>
-                           <Button label="Create Task" onClick={handleCreateTask}  variant="secondary" />
+                           {isManager && isMember && (
+                               <Button label="Create Task" onClick={handleCreateTask}  variant="secondary" />
+                           )}
+
                        </div>
 
                        <TaskList tasks={project.tasks} />
@@ -93,6 +138,12 @@ const ProjectDetailsPage = () => {
                     message="Are you sure you want to delete this project?"
                     confirmLabel="Delete"
 
+                />}
+                {isLeaveOpen && <ConfirmDialog
+                    onCancel={handleCancelLeave}
+                    onConfirm={handleLeave}
+                    message="Leaving will remove you from all tasks and delete the tasks you created. Are you sure?"
+                    confirmLabel="Leave"
                 />}
             </div>
         </>

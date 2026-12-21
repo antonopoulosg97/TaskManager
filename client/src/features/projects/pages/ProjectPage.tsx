@@ -46,6 +46,8 @@ const ProjectsPage = () => {
     const totalPages = Math.ceil(sortedProjects.length / PAGE_SIZE);
     const pageProjects = sortedProjects.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+    const isManager = true; //Προσωρινο
+
     const handleCreate = () => {
         navigate("/projects/new");
     }
@@ -56,7 +58,8 @@ const ProjectsPage = () => {
                 <h2 className="text-2xl font-bold">Projects</h2>
                 <div className="flex items-center gap-3">
                     <SortDropDown sortBy={sortBy} />
-                    <Button label="Create Project" variant="primary" onClick={handleCreate} />
+                    {isManager && (<Button label="Create Project" variant="primary" onClick={handleCreate} />) }
+
                 </div>
             </div>
 
