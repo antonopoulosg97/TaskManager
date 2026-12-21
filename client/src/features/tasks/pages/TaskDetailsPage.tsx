@@ -4,6 +4,9 @@ import { MOCK_TASKS } from "../mockTasks.ts";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
+import {useState} from "react";
+import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
+import {MOCK_PROJECTS} from "../../projects/mockProjects.ts";
 
 const TaskDetailsPage = () => {
 
@@ -11,9 +14,31 @@ const TaskDetailsPage = () => {
     const { uuid } = useParams();
     const task = MOCK_TASKS.find((t) => t.uuid === uuid);
 
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
     if (!task) {
         return <PageNotFound/>
     }
+
+    const handleOpenDelete = () => {
+        setIsDeleteOpen(true);
+    }
+    const handleCancelDelete = () => {
+        setIsDeleteOpen(false);
+    }
+    const handleConfirmDelete = () => {
+        // προσωρινό: όταν έρθει το API, εδώ θα γίνεται το DELETE /tasks/{uuid}
+        const index = MOCK_TASKS.findIndex((t) => t.uuid === task.uuid);
+        MOCK_TASKS.splice(index, 1);
+
+        const project = MOCK_PROJECTS.find((p) => p.uuid === task.projectUuid);
+        if (project) {
+            const projectTaskIndex = project.tasks.findIndex((t) => t.uuid === task.uuid);
+            project.tasks.splice(projectTaskIndex, 1);
+        }
+
+        navigate(`/projects/${task.projectUuid}`);
+    };
 
     const handleEdit = () => {
         navigate(`/tasks/${task.uuid}/edit`);
@@ -27,7 +52,7 @@ const TaskDetailsPage = () => {
                     <Link to={`/projects/${task.projectUuid}`} className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <DetailsActions isManager={true} onEdit={handleEdit} />
+                    <DetailsActions isManager={true} onEdit={handleEdit} onDelete={handleOpenDelete} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -54,9 +79,15 @@ const TaskDetailsPage = () => {
                             badgeSize="md"
                         />
 
-
                 </div>
 
+                {isDeleteOpen && <ConfirmDialog
+                    onCancel={handleCancelDelete}
+                    onConfirm={handleConfirmDelete}
+                    message="Are you sure you want to delete this task?"
+                    confirmLabel="Delete"
+
+                />}
 
             </div>
         </>
