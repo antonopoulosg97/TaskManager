@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 interface ButtonProps {
     label: string;
     type?: "button" | "submit";
-    variant?: "login" | "primary" | "secondary" | "delete" | "edit" | "join" | "leave";
+    variant?: "login" | "primary" | "secondary" | "delete" | "edit" | "join" | "leave" | "cancel";
     onClick?: () => void;
     addClass?: string;
     icon?: ReactNode;
@@ -17,6 +17,7 @@ const VARIANTS = {
     edit: "bg-brand text-white  py-1",
     join: "bg-emerald-600 text-white py-1 ",
     leave:"bg-white text-red-600 hover:bg-red-50  py-1",
+    cancel: "bg-gray-200 text-gray-700  py-1",
 
 };
 

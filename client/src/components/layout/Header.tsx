@@ -7,7 +7,7 @@ const Header = () => {
 
     const menuRef = useRef<HTMLElement>(null);
 
-    const user = { firstname: "giorgos" };
+    const user = { firstname: "giorgos", role:"MANAGER" };
     const initial = user.firstname[0].toUpperCase();
 
     const isLoggedIn = true;
@@ -43,11 +43,15 @@ const Header = () => {
                    <nav ref={menuRef} className="relative flex gap-4 text-white font-medium">
 
                        {isLoggedIn ? (
-                       <button className="flex items-center justify-center w-10 h-10 rounded-full cursor-pointer bg-brand-secondary text-brand text-xl"
-                       onClick={toggleOpen}
-                       >
-                           {initial}
-                       </button> )
+
+                               <div className="flex items-center gap-3">
+                                   <span>{user.role}</span>
+                                   <button className="flex items-center justify-center w-10 h-10 rounded-full cursor-pointer bg-brand-secondary text-brand text-xl"
+                                           onClick={toggleOpen}
+                                   >
+                                       {initial}
+                                   </button>
+                               </div>)
                        :
                        (<div className="flex items-center gap-4 text-white font-medium">
                            <Link to="/" className="hover:underline underline-offset-2">Sign in</Link>

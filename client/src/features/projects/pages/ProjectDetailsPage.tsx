@@ -7,12 +7,15 @@ import TaskList from "../../tasks/components/TaskList.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
+import {useState} from "react";
+import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
 
 
 const ProjectDetailsPage = () => {
 
     const { uuid } = useParams();
     const project = MOCK_PROJECTS.find((p) => p.uuid === uuid);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
     const navigate = useNavigate();
 
@@ -21,7 +24,18 @@ const ProjectDetailsPage = () => {
     };
     const handleEditProject = () => {
         navigate(`/projects/${uuid}/edit`)
+    };
+    const handleOpenDelete = () => {
+        setIsDeleteOpen(true);
     }
+    const handleCancelDelete = () => {
+        setIsDeleteOpen(false);
+    };
+    const handleDelete = () => {
+        const index = MOCK_PROJECTS.findIndex((p) => p.uuid === uuid);
+        MOCK_PROJECTS.splice(index, 1);
+        navigate("/projects");
+    };
 
     if (!project) {
         return <PageNotFound/>
@@ -40,7 +54,7 @@ const ProjectDetailsPage = () => {
                     <Link to="/projects" className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <DetailsActions isManager={isManager} isMember={isMember} onEdit={handleEditProject} />
+                    <DetailsActions isManager={isManager} isMember={isMember} onEdit={handleEditProject} onDelete={handleOpenDelete} />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
@@ -73,6 +87,13 @@ const ProjectDetailsPage = () => {
                         membersLabel="Members"
                     />
                 </div>
+                {isDeleteOpen && <ConfirmDialog
+                    onCancel={handleCancelDelete}
+                    onConfirm={handleDelete}
+                    message="Are you sure you want to delete this project?"
+                    confirmLabel="Delete"
+
+                />}
             </div>
         </>
     )

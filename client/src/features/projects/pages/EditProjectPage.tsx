@@ -2,7 +2,7 @@ import {useNavigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
 import {MOCK_PROJECTS} from "../mockProjects.ts";
 import type {ProjectFormValues} from "../schema.ts";
-import {MOCK_USER, MOCK_USERS} from "../../users/mockUser.ts";
+import { MOCK_USERS} from "../../users/mockUser.ts";
 import {SavePen} from "lucide-react";
 import ProjectForm from "../components/ProjectForm.tsx";
 
