@@ -77,7 +77,7 @@ const ProjectDetailsPage = () => {
 
     const isManager = true;   // προσωρινό, μέχρι το login
     const isMember = project.members.some((member) => member.uuid === MOCK_USER.uuid);
-    const isCreator = project.createdBy.uuid === MOCK_USER.uuid;
+
 
 
 
@@ -95,7 +95,7 @@ const ProjectDetailsPage = () => {
                         onDelete={handleOpenDelete}
                         onJoin={handleJoin}
                         onLeave={handleOpenLeave}
-                        isCreator={isCreator}
+
                     />
                 </div>
 

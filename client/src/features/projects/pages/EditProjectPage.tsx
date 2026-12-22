@@ -18,6 +18,13 @@ const EditProjectPage = () => {
     if (!project) {
         return <PageNotFound/>
     }
+
+    const isCreatorMember = project.members.some((member) => member.uuid === project.createdBy.uuid);
+
+    const availableUsers = isCreatorMember
+        ? MOCK_USERS
+        : MOCK_USERS.filter((user) => user.uuid !== project.createdBy.uuid);
+
     const projectValues : ProjectFormValues = {
         name: project.name,
         description: project.description ?? "",
@@ -50,7 +57,7 @@ const EditProjectPage = () => {
                 <ProjectForm
                     title="Edit Project"
                     defaultValues={projectValues}
-                    users={MOCK_USERS}
+                    users={availableUsers}
                     creatorUuid={project.createdBy.uuid}
                     showStatus={true}
                     buttonLabel="Save"
