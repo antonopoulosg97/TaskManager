@@ -163,6 +163,14 @@ namespace TaskManager.Services
             List<User> newMembers = (await _userRepository.GetByUuidsAsync(dto.MembersUuids)).ToList();
             if (newMembers.Count != dto.MembersUuids.Count)
                 throw new InvalidArgumentException("Members", "One or more members do not exist.");
+
+            bool creatorIsMember = project.Users.Any(u => u.Id == project.UserId);
+            bool creatorRequested = dto.MembersUuids.Contains(project.User.Uuid);
+
+            if (creatorIsMember && !creatorRequested)
+                throw new InvalidArgumentException("Members", "The project creator can only be removed by leaving the project themselves.");
+            if (!creatorIsMember && creatorRequested)
+                throw new InvalidArgumentException("Members", "The project creator can only be added back by joining the project themselves.");
             List<User> removed = project.Users
             .Where(u => !dto.MembersUuids.Contains(u.Uuid))
             .ToList();
