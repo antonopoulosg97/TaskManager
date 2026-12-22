@@ -4,7 +4,6 @@ using System.Security.Claims;
 using TaskManager.Core;
 using TaskManager.DTO;
 using TaskManager.Enums;
-using TaskManager.Exceptions;
 using TaskManager.Services;
 
 namespace TaskManager.Controllers
@@ -29,17 +28,15 @@ namespace TaskManager.Controllers
         /// <returns>The user's details.</returns>
         /// <response code="200">Returns the requested user.</response>
         /// <response code="401">If the request is not authenticated.</response>
-        /// <response code="403">If the user lacks permission to view the user.</response>
         /// <response code="404">If no user exists with the given UUID.</response>
         [HttpGet("{uuid:guid}")]
         [Authorize]
         [ProducesResponseType(typeof(UserReadOnlyDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<UserReadOnlyDTO>> GetUserByUuid(Guid uuid, CancellationToken ct)
         {
-            EnsureCanViewUser(uuid);
+            
             var user = await _userService.GetUserByUuidAsync(uuid, ct);
             return Ok(user);
 
@@ -165,15 +162,7 @@ namespace TaskManager.Controllers
 
 
 
-        private void EnsureCanViewUser(Guid targetUuid)
-        {
-            Guid callerUuid = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            bool isOwnProfile = callerUuid == targetUuid;
-            bool isAdmin = User.HasClaim("capability", "MANAGE_USERS");
-
-            if (!isOwnProfile && !isAdmin)
-                throw new EntityForbiddenException("User", "You can only view your own profile.");
-        }
+       
     }
 
 

@@ -338,11 +338,12 @@ namespace TaskManager.Tests
         }
 
         [Fact]
-        public async Task User_cannot_view_another_profile()
+        public async Task User_can_view_another_profile()
         {
             Actor nikos = await Employee("nikos");
             Actor anna = await Employee("anna");
-            await Expect(HttpStatusCode.Forbidden, await Send(HttpMethod.Get, $"api/v1/users/{anna.Uuid}", nikos));
+            UserReadOnlyDTO user = await Get<UserReadOnlyDTO>($"api/v1/users/{anna.Uuid}", nikos);
+            Assert.Equal("anna", user.Username);
         }
 
         [Fact]
@@ -354,13 +355,17 @@ namespace TaskManager.Tests
         }
 
         [Fact]
-        public async Task Only_admin_can_list_users()
+        public async Task Employee_cannot_list_users_but_manager_and_admin_can()
         {
             Actor nikos = await Employee("nikos");
+            Actor maria = await Manager("maria");
             await Expect(HttpStatusCode.Forbidden, await Send(HttpMethod.Get, "api/v1/users", nikos));
 
-            var result = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users", await Admin());
-            Assert.Equal(2, result.TotalRecords);
+            var asManager = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users", maria);
+            Assert.Equal(3, asManager.TotalRecords);
+
+            var asAdmin = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users", await Admin());
+            Assert.Equal(3, asAdmin.TotalRecords);
         }
 
         [Fact]
