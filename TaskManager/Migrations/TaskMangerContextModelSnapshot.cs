@@ -109,6 +109,11 @@ namespace TaskManager.Migrations
                         },
                         new
                         {
+                            CapabilitiesId = 8,
+                            RolesId = 1
+                        },
+                        new
+                        {
                             CapabilitiesId = 1,
                             RolesId = 2
                         },
@@ -135,6 +140,11 @@ namespace TaskManager.Migrations
                         new
                         {
                             CapabilitiesId = 6,
+                            RolesId = 2
+                        },
+                        new
+                        {
+                            CapabilitiesId = 8,
                             RolesId = 2
                         },
                         new
@@ -215,6 +225,12 @@ namespace TaskManager.Migrations
                             Id = 7,
                             Description = "Manage users and roles",
                             Name = "MANAGE_USERS"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "View users",
+                            Name = "VIEW_USERS"
                         });
                 });
 

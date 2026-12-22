@@ -55,9 +55,9 @@ namespace TaskManager.Controllers
         /// <returns>A page of users with pagination info.</returns>
         /// <response code="200">Returns the requested page of users.</response>
         /// <response code="401">If the request is not authenticated.</response>
-        /// <response code="403">If the user does not have the MANAGE_USERS permission.</response>
+        /// <response code="403">If the user does not have the VIEW_USERS permission.</response>
         [HttpGet]
-        [Authorize(Policy = "MANAGE_USERS")]
+        [Authorize(Policy = "VIEW_USERS")]
         [ProducesResponseType(typeof(PaginatedResult<UserReadOnlyDTO>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]

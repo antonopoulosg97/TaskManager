@@ -66,6 +66,7 @@ namespace TaskManager
                 options.AddPolicy("EDIT_PROJECT", p => p.RequireClaim("capability", "EDIT_PROJECT"));
                 options.AddPolicy("DELETE_PROJECT", p => p.RequireClaim("capability", "DELETE_PROJECT"));
                 options.AddPolicy("MANAGE_TASKS", p => p.RequireClaim("capability", "MANAGE_TASKS"));
+                options.AddPolicy("VIEW_USERS", p => p.RequireClaim("capability", "VIEW_USERS"));
             });
 
             string corsOrigin = builder.Configuration["Cors:Origin"] ?? "http://localhost:5173";

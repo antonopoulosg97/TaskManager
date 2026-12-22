@@ -51,7 +51,7 @@ namespace TaskManager.Data
                         j.HasIndex("CapabilitiesId").HasDatabaseName("IX_RolesCapabilities_CapabilityId");
 
                         j.HasData(
-                       // ADMIN: everything (1-7)
+                       // ADMIN: everything (1-8)
                        new { RolesId = 1, CapabilitiesId = 1 }, 
                        new { RolesId = 1, CapabilitiesId = 2 },
                        new { RolesId = 1, CapabilitiesId = 3 }, 
@@ -59,13 +59,15 @@ namespace TaskManager.Data
                        new { RolesId = 1, CapabilitiesId = 5 }, 
                        new { RolesId = 1, CapabilitiesId = 6 },
                        new { RolesId = 1, CapabilitiesId = 7 },
-                       // MANAGER: projects (no delete) + tasks
+                       new { RolesId = 1, CapabilitiesId = 8 },
+                       // MANAGER: projects + tasks + view users.
                        new { RolesId = 2, CapabilitiesId = 1 }, 
                        new { RolesId = 2, CapabilitiesId = 2 },
                        new { RolesId = 2, CapabilitiesId = 3 },
                        new { RolesId = 2, CapabilitiesId = 4 },
                        new { RolesId = 2, CapabilitiesId = 5 },
                        new { RolesId = 2, CapabilitiesId = 6 },
+                       new { RolesId = 2, CapabilitiesId = 8 },
                        // EMPLOYEE: view projects + view tasks
                        new { RolesId = 3, CapabilitiesId = 1 }, 
                        new { RolesId = 3, CapabilitiesId = 6 }
@@ -95,7 +97,8 @@ namespace TaskManager.Data
                    new Capability { Id = 4, Name = "DELETE_PROJECT", Description = "Delete projects" },
                    new Capability { Id = 5, Name = "MANAGE_TASKS", Description = "Create, edit and delete tasks" },
                    new Capability { Id = 6, Name = "VIEW_TASKS", Description = "View tasks" },
-                   new Capability { Id = 7, Name = "MANAGE_USERS", Description = "Manage users and roles" }
+                   new Capability { Id = 7, Name = "MANAGE_USERS", Description = "Manage users and roles" },
+                   new Capability { Id = 8, Name = "VIEW_USERS", Description = "View users" }
                 );
             });
 
