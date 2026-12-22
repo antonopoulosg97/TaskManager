@@ -12,6 +12,7 @@ import CreateTaskPage from "./features/tasks/pages/CreateTaskPage.tsx";
 import EditTaskPage from "./features/tasks/pages/EditTaskPage.tsx";
 import CreateProjectPage from "./features/projects/pages/CreateProjectPage.tsx";
 import EditProjectPage from "./features/projects/pages/EditProjectPage.tsx";
+import UserProfilePage from "./features/users/pages/UserProfilePage.tsx";
 
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
                 <Route path="tasks/:uuid/edit" element={<EditTaskPage />} />
                 <Route path="profile" element={<MyProfilePage />} />
                 <Route path="profile/password" element={<ChangePasswordPage />} />
+                <Route path="users/:uuid" element={<UserProfilePage />} />
 
 
                 <Route path="*" element={<PageNotFound />} />

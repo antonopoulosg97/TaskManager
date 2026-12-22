@@ -53,7 +53,11 @@ const MyProfilePage = () => {
                 <Card addClass="w-full max-w-sm">
                     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col items-center gap-6" noValidate>
                         <h1 className="text-xl text-brand  ">Personal Details</h1>
-                        <TextField id="username" label="Username" value={MOCK_USER.username} disabled addClass="w-68"/>
+                        <TextField
+                            id="username"
+                            label="Username"
+                            value={MOCK_USER.username}
+                            disabled addClass="w-68"/>
                         <TextField
                             id="firstname"
                             label="Firstname"

@@ -4,6 +4,7 @@ import PriorityBadge from "./PriorityBadge.tsx";
 import { formatDate } from "../../utils/formatDate.ts";
 import type { UserSummary } from "../../features/users/schema.ts";
 import type { WorkStatus, ProjectTaskPriority } from "../../schemas/common.ts";
+import {Link} from "react-router";
 
 interface DetailsSidebarProps {
     status?: WorkStatus;
@@ -46,7 +47,9 @@ const DetailsSidebar = ({ status, priority, dueDate, members, createdBy, created
                     <ul className="max-h-60 overflow-y-auto">
                         {members.map((member) => (
                             <li key={member.uuid}>
-                                {member.firstname} {member.lastname}
+                                <Link to={`/users/${member.uuid}`} className="hover:underline underline-offset-3">
+                                    {member.firstname} {member.lastname}
+                                </Link>
                             </li>
                         ))}
                     </ul>
@@ -56,7 +59,9 @@ const DetailsSidebar = ({ status, priority, dueDate, members, createdBy, created
             <div>
                 <p>Created By</p>
                 <p>
-                    {createdBy.firstname} {createdBy.lastname}, {formatDate(createdAt)}
+                    <Link to={`/users/${createdBy.uuid}`} className="hover:underline underline-offset-3">
+                        {createdBy.firstname} {createdBy.lastname}
+                    </Link>, {formatDate(createdAt)}
                 </p>
             </div>
         </Card>

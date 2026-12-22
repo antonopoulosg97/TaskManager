@@ -15,6 +15,7 @@ const TaskDetailsPage = () => {
     const task = MOCK_TASKS.find((t) => t.uuid === uuid);
 
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const isManager = true; // προσωρινό, μέχρι το login
 
     if (!task) {
         return <PageNotFound/>
@@ -52,7 +53,7 @@ const TaskDetailsPage = () => {
                     <Link to={`/projects/${task.projectUuid}`} className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <DetailsActions isManager={true} onEdit={handleEdit} onDelete={handleOpenDelete} />
+                    <DetailsActions isManager={isManager} onEdit={handleEdit} onDelete={handleOpenDelete} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

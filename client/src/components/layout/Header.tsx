@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import {Link} from "react-router";
+import {MOCK_USER} from "../../features/users/mockUser.ts";
 
 const Header = () => {
 
@@ -7,7 +8,7 @@ const Header = () => {
 
     const menuRef = useRef<HTMLElement>(null);
 
-    const user = { firstname: "giorgos", role:"MANAGER" };
+    const user = MOCK_USER;
     const initial = user.firstname[0].toUpperCase();
 
     const isLoggedIn = true;
@@ -38,7 +39,7 @@ const Header = () => {
             <header className="bg-brand fixed shadow-md w-full z-50">
                <div className="container mx-auto px-4 h-16  flex items-center justify-between">
                    <nav className="flex gap-4 text-white  font-bold text-xl ">
-                       <a href="/projects" className="text-white ">TaskManager</a>
+                       <Link to="/projects" className="text-white ">TaskManager</Link>
                    </nav>
                    <nav ref={menuRef} className="relative flex gap-4 text-white font-medium">
 
