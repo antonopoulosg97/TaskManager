@@ -1,5 +1,5 @@
 import { z } from "zod";
-import {workStatusSchema} from "../../schemas/common.ts";
+import {paginatedSchema, workStatusSchema} from "../../schemas/common.ts";
 import {userSummarySchema} from "../users/schema.ts";
 import {taskSummarySchema} from "../tasks/schema.ts";
 
@@ -32,6 +32,9 @@ export const projectFormSchema = z.object({
     membersUuids: z.array(z.string())
 });
 
+export const paginatedProjectsSchema = paginatedSchema(projectReadOnlySchema);
+
+export type PaginatedProjects = z.infer<typeof paginatedProjectsSchema>;
 export type ProjectFormValues  = z.infer<typeof projectFormSchema>;
 export type ProjectReadOnly = z.infer<typeof projectReadOnlySchema>;
 export type ProjectDetails = z.infer<typeof projectDetailsSchema>;
