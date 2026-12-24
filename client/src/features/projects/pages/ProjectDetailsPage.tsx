@@ -1,84 +1,111 @@
 import StatusBadge from "../../../components/ui/StatusBadge.tsx";
 import {Link, useNavigate, useParams} from "react-router";
-import { MOCK_PROJECTS } from "../mockProjects.ts";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
 import Button from "../../../components/ui/Button.tsx";
 import TaskList from "../../tasks/components/TaskList.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
-import {MOCK_USER} from "../../users/mockUser.ts";
+import type {ProjectDetails} from "../schema.ts";
+import {deleteProject, getProjectDetails, joinProject, leaveProject} from "../api.ts";
+import Loading from "../../../components/ui/Loading.tsx";
+import {ApiError} from "../../../api/client.ts";
+
+
 
 
 const ProjectDetailsPage = () => {
 
     const { uuid } = useParams();
-    const [project, setProject] = useState(() => MOCK_PROJECTS.find((p) => p.uuid === uuid));
+    const navigate = useNavigate();
+
+    const [project, setProject] = useState<ProjectDetails | null>(null);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
+    const [notFound, setNotFound] = useState<boolean>(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isLeaveOpen, setIsLeaveOpen] = useState(false);
 
-    const navigate = useNavigate();
+    useEffect(() => {
+        if (!uuid) return;
+        setIsLoading(true);
+        getProjectDetails(uuid)
+            .then((data) => {
+                setProject(data);
+                setError(null);
+            })
+            .catch((e) => {
+                if (e instanceof ApiError && e.status === 404) {
+                    setNotFound(true);
+                } else {
+                    setError(e instanceof Error ? e.message : "Something went wrong");
+                }
+            })
+            .finally(() => setIsLoading(false));
+    }, [uuid]);
+
+    if (notFound) return <PageNotFound />;
+
+    if (error) return <p>{error}</p>;
+
+    if (isLoading || project === null) return <Loading />;
 
     const handleCreateTask = () => {
-        navigate(`/projects/${uuid}/tasks/new`);
+        navigate(`/projects/${project.uuid}/tasks/new`);
     };
+
     const handleEditProject = () => {
-        navigate(`/projects/${uuid}/edit`)
+        navigate(`/projects/${project.uuid}/edit`);
     };
+
     const handleOpenDelete = () => {
         setIsDeleteOpen(true);
-    }
+    };
+
     const handleCancelDelete = () => {
         setIsDeleteOpen(false);
     };
+
     const handleDelete = () => {
-        const index = MOCK_PROJECTS.findIndex((p) => p.uuid === uuid);
-        MOCK_PROJECTS.splice(index, 1);
-        navigate("/projects");
+        deleteProject(project.uuid)
+            .then(() => navigate("/projects"))
+            .catch((e) => {
+                setError(e instanceof Error ? e.message : "Something went wrong");
+                setIsDeleteOpen(false);
+            });
     };
 
-
-
-    if (!project) {
-        return <PageNotFound/>
-    }
-
     const handleJoin = () => {
-        const updatedProject = { ...project, members: [...project.members, MOCK_USER] };
-
-        const index = MOCK_PROJECTS.findIndex((p) => p.uuid === project.uuid);
-        MOCK_PROJECTS[index] = updatedProject;
-
-        setProject(updatedProject);
-    }
+        joinProject(project.uuid)
+            .then(() => getProjectDetails(project.uuid))
+            .then((data) => setProject(data))
+            .catch((e) => {
+                setError(e instanceof Error ? e.message : "Something went wrong");
+            });
+    };
 
     const handleOpenLeave = () => {
         setIsLeaveOpen(true);
-    }
+    };
+
     const handleCancelLeave = () => {
         setIsLeaveOpen(false);
     };
+
     const handleLeave = () => {
-        // προσωρινό: όταν έρθει το API, εδώ θα γίνεται το POST /projects/{uuid}/leave
-        const updatedProject = {
-            ...project,
-            members: project.members.filter((member) => member.uuid !== MOCK_USER.uuid),
-            tasks: project.tasks.filter((task) => task.createdBy.uuid !== MOCK_USER.uuid),
-        };
-
-        const index = MOCK_PROJECTS.findIndex((p) => p.uuid === project.uuid);
-        MOCK_PROJECTS[index] = updatedProject;
-
-        setProject(updatedProject);
-        setIsLeaveOpen(false);
+        leaveProject(project.uuid)
+            .then(() => getProjectDetails(project.uuid))
+            .then((data) => setProject(data))
+            .catch((e) => {
+                setError(e instanceof Error ? e.message : "Something went wrong");
+            })
+            .finally(() => setIsLeaveOpen(false));
     };
 
     const isManager = true;   // προσωρινό, μέχρι το login
-    const isMember = project.members.some((member) => member.uuid === MOCK_USER.uuid);
-
-
+    const isMember = project.members.some((member) => member.uuid === import.meta.env.VITE_DEV_USER_UUID);
 
 
     return (
