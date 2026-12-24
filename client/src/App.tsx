@@ -15,6 +15,7 @@ import EditProjectPage from "./features/projects/pages/EditProjectPage.tsx";
 import UserProfilePage from "./features/users/pages/UserProfilePage.tsx";
 
 
+
 function App() {
 
 
@@ -24,17 +25,26 @@ function App() {
             <Routes>
                 <Route path="/" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="projects" element={<ProjectPage />} />
-                <Route path="projects/new" element={<CreateProjectPage />} />
-                <Route path="projects/:uuid" element={<ProjectDetailsPage />} />
-                <Route path="projects/:uuid/edit" element={<EditProjectPage />} />
-                <Route path="projects/:uuid/tasks/new" element={<CreateTaskPage />} />
-                <Route path="tasks/:uuid" element={<TaskDetailsPage />} />
-                <Route path="tasks/:uuid/edit" element={<EditTaskPage />} />
-                <Route path="profile" element={<MyProfilePage />} />
-                <Route path="profile/password" element={<ChangePasswordPage />} />
-                <Route path="users/:uuid" element={<UserProfilePage />} />
 
+                <Route path="projects">
+                    <Route index element={<ProjectPage />} />
+                    <Route path="new" element={<CreateProjectPage />} />
+                    <Route path=":uuid" element={<ProjectDetailsPage />} />
+                    <Route path=":uuid/edit" element={<EditProjectPage />} />
+                    <Route path=":uuid/tasks/new" element={<CreateTaskPage />} />
+                </Route>
+
+                <Route path="tasks">
+                    <Route path=":uuid" element={<TaskDetailsPage />} />
+                    <Route path=":uuid/edit" element={<EditTaskPage />} />
+                </Route>
+
+                <Route path="profile">
+                    <Route index element={<MyProfilePage />} />
+                    <Route path="password" element={<ChangePasswordPage />} />
+                </Route>
+
+                <Route path="users/:uuid" element={<UserProfilePage />} />
 
                 <Route path="*" element={<PageNotFound />} />
             </Routes>

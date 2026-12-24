@@ -6,6 +6,7 @@ import SortDropDown from "../components/SortDropDown.tsx";
 import type {PaginatedProjects} from "../schema.ts";
 import {useEffect, useState} from "react";
 import {getProjects} from "../api.ts";
+import Loading from "../../../components/ui/Loading.tsx";
 
 const ProjectsPage = () => {
     const navigate = useNavigate();
@@ -15,19 +16,20 @@ const ProjectsPage = () => {
 
     const [result, setResult] = useState<PaginatedProjects | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    useEffect(()=> {
-        const loadResults = async () => {
-            try{
-                const data = await getProjects(page, sortBy);
+    useEffect(() => {
+        setIsLoading(true)
+        getProjects(page, sortBy)
+            .then((data) => {
                 setResult(data);
                 setError(null);
-            }catch(e){
+            })
+            .catch((e) => {
                 setError(e instanceof Error ? e.message : "Something went wrong");
-            }
-        }
-        loadResults();
-    },[page, sortBy]);
+            })
+            .finally(() => setIsLoading(false));
+    }, [page, sortBy]);
 
     const isManager = true; //Προσωρινο
 
@@ -37,6 +39,8 @@ const ProjectsPage = () => {
 
     if (error) return <p>{error}</p>;
 
+
+    if (isLoading || result === null) return <Loading />
 
     return (
         <div className="flex-1 flex flex-col container mx-auto px-4 py-8">
@@ -49,19 +53,17 @@ const ProjectsPage = () => {
                 </div>
             </div>
 
-            {result === null ? <p>Loading...</p> : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-6">
-                    {result.data.map((project) => (
-                        <ProjectCard key={project.uuid} project={project} />
-                    ))}
-                </div>
-            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-6">
+                {result.data.map((project) => (
+                    <ProjectCard key={project.uuid} project={project} />
+                ))}
+            </div>
+
 
 
             <div className="mt-auto pt-8">
-                {result && (
-                    <Pagination page={page} totalPages={result.totalPages} />
-                )}
+                <Pagination page={page} totalPages={result.totalPages} />
             </div>
         </div>
     );
