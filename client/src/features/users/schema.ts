@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {paginatedSchema} from "../../schemas/common.ts";
 
 export const userSummarySchema = z.object({
     uuid: z.string(),
@@ -56,7 +57,9 @@ export const loginSchema = z.object({
     password: z.string().min(1, "Password is required."),
 });
 
+export const paginatedUsersSchema = paginatedSchema(userReadOnlySchema)
 
+export type PaginatedUsers = z.infer<typeof paginatedUsersSchema>
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 export type ProfileFormValues = z.infer<typeof profileFormSchema>;

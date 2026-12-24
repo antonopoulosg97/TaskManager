@@ -32,8 +32,22 @@ export const projectFormSchema = z.object({
     membersUuids: z.array(z.string())
 });
 
+export const createProjectSchema = z.object({
+    name: z.string(),
+    description: z.string().nullable(),
+    membersUuids: z.array(z.string()),
+    dueDate: z.string().nullable(),
+})
+
+export const updateProjectSchema = createProjectSchema.extend({
+    status: workStatusSchema,
+})
+
+
 export const paginatedProjectsSchema = paginatedSchema(projectReadOnlySchema);
 
+export type CreateProject = z.infer<typeof createProjectSchema>
+export type UpdateProject = z.infer<typeof updateProjectSchema>
 export type PaginatedProjects = z.infer<typeof paginatedProjectsSchema>;
 export type ProjectFormValues  = z.infer<typeof projectFormSchema>;
 export type ProjectReadOnly = z.infer<typeof projectReadOnlySchema>;
