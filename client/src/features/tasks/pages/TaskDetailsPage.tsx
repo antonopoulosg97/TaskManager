@@ -1,25 +1,50 @@
 import {Link, useNavigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
-import { MOCK_TASKS } from "../mockTasks.ts";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
-import {MOCK_PROJECTS} from "../../projects/mockProjects.ts";
+import type {TaskReadOnly} from "../schema.ts";
+import {deleteTask, getTask} from "../api.ts";
+import {ApiError} from "../../../api/client.ts";
+import Loading from "../../../components/ui/Loading.tsx";
 
 const TaskDetailsPage = () => {
 
     const navigate = useNavigate();
     const { uuid } = useParams();
-    const task = MOCK_TASKS.find((t) => t.uuid === uuid);
+    const [task, setTask] = useState<TaskReadOnly | null>(null)
+    const [isLoading, setIsLoading] = useState<boolean>(true)
+    const [error, setError] = useState<string | null>(null)
+    const [notFound, setNotFound] = useState<boolean>(false)
 
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const isManager = true; // προσωρινό, μέχρι το login
 
-    if (!task) {
-        return <PageNotFound/>
-    }
+    useEffect(() => {
+        if(!uuid) return;
+        setIsLoading(true);
+        getTask(uuid)
+            .then((data) => {
+                setTask(data);
+                setError(null);
+            })
+            .catch((e) => {
+                if (e instanceof ApiError && e.status === 404) {
+                    setNotFound(true);
+                } else {
+                    setError(e instanceof Error ? e.message : "Something went wrong");
+                }
+            })
+            .finally(() => setIsLoading(false))
+    },[uuid])
+
+    if(notFound) return <PageNotFound />
+
+    if(error) return <p>{error}</p>;
+
+    if(isLoading || task === null) return <Loading />
 
     const handleOpenDelete = () => {
         setIsDeleteOpen(true);
@@ -28,17 +53,12 @@ const TaskDetailsPage = () => {
         setIsDeleteOpen(false);
     }
     const handleConfirmDelete = () => {
-        // προσωρινό: όταν έρθει το API, εδώ θα γίνεται το DELETE /tasks/{uuid}
-        const index = MOCK_TASKS.findIndex((t) => t.uuid === task.uuid);
-        MOCK_TASKS.splice(index, 1);
-
-        const project = MOCK_PROJECTS.find((p) => p.uuid === task.projectUuid);
-        if (project) {
-            const projectTaskIndex = project.tasks.findIndex((t) => t.uuid === task.uuid);
-            project.tasks.splice(projectTaskIndex, 1);
-        }
-
-        navigate(`/projects/${task.projectUuid}`);
+       deleteTask(task.uuid)
+           .then(() => navigate(`/projects/${task.projectUuid}`))
+           .catch((e) => {
+               setIsDeleteOpen(false)
+               setError(e instanceof Error ? e.message : "Something went wrong");
+           })
     };
 
     const handleEdit = () => {

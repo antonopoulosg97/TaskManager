@@ -37,6 +37,21 @@ export const taskFormSchema = z.object({
     membersUuids: z.array(z.string()),
 });
 
+export const createTaskSchema = z.object({
+    projectUuid: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    priority: projectTaskPrioritySchema,
+    membersUuids: z.array(z.string()),
+    dueDate: z.string().nullable(),
+})
+
+export const updateTaskSchema = createTaskSchema
+    .omit({projectUuid : true})
+    .extend({status: workStatusSchema})
+
+export type CreateTask = z.infer<typeof createTaskSchema>
+export type UpdateTask = z.infer<typeof updateTaskSchema>
 export type TaskFormValues  = z.infer<typeof taskFormSchema>;
 export type TaskSummary = z.infer<typeof taskSummarySchema>;
 export type TaskReadOnly = z.infer<typeof taskReadOnlySchema>;
