@@ -1,10 +1,15 @@
 import {useNavigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
-import {MOCK_PROJECTS} from "../mockProjects.ts";
-import type {ProjectFormValues} from "../schema.ts";
+import type {ProjectDetails, ProjectFormValues, UpdateProject} from "../schema.ts";
 import { MOCK_USERS} from "../../users/mockUser.ts";
 import {SavePen} from "lucide-react";
 import ProjectForm from "../components/ProjectForm.tsx";
+import {getProjectDetails, updateProject} from "../api.ts";
+import {getUsers} from "../../users/api.ts";
+import {useEffect, useState} from "react";
+import type {UserSummary} from "../../users/schema.ts";
+import {ApiError} from "../../../api/client.ts";
+import Loading from "../../../components/ui/Loading.tsx";
 
 const EditProjectPage = () => {
 
@@ -13,11 +18,35 @@ const EditProjectPage = () => {
     const navigate = useNavigate();
     const {uuid} = useParams();
 
-    const project = MOCK_PROJECTS.find((p) => p.uuid === uuid);
+    const [project, setProject] = useState<ProjectDetails | null>(null);
+    const [users, setUsers] = useState<UserSummary[] | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [notFound, setNotFound ] = useState<boolean>(false);
 
-    if (!project) {
-        return <PageNotFound/>
-    }
+    useEffect(() => {
+        if (!uuid) return;
+        setIsLoading(true);
+        Promise.all([getProjectDetails(uuid), getUsers(1, 100)])
+            .then(([projectData, usersPage]) => {
+                setProject(projectData);
+                setUsers(usersPage.data);
+            })
+            .catch((e) => {
+                if (e instanceof ApiError && e.status === 404) {
+                    setNotFound(true);
+                } else {
+                    setError(e instanceof Error ? e.message : "Something went wrong");
+                }
+            })
+            .finally(() => setIsLoading(false));
+    }, [uuid]);
+
+    if (notFound) return <PageNotFound />;
+
+    if(error) return <p>{error}</p>;
+
+    if (isLoading || project === null || users === null) return <Loading />;
 
     const isCreatorMember = project.members.some((member) => member.uuid === project.createdBy.uuid);
 
@@ -39,14 +68,20 @@ const EditProjectPage = () => {
         navigate(`/projects/${uuid}`);
     }
     const handleSubmit = (data: ProjectFormValues) => {
-        const allMembersUuids = [project.createdBy.uuid, ...data.membersUuids];
-
-        project.name = data.name;
-        project.description = data.description === "" ? null : data.description;
-        project.status = data.status;
-        project.dueDate = data.dueDate === "" ? null : data.dueDate;
-        project.members = MOCK_USERS.filter((user) => allMembersUuids.includes(user.uuid));
-        navigate(`/projects/${project.uuid}`);
+        const body : UpdateProject = {
+            name:data.name,
+            description: data.description !== "" ? data.description : null,
+            membersUuids: isCreatorMember
+                ? [...data.membersUuids, project.createdBy.uuid]
+                : data.membersUuids,
+            dueDate: data.dueDate !== "" ? data.dueDate : null,
+            status: data.status,
+        }
+        updateProject(project.uuid,body)
+            .then(() => navigate(`/projects/${uuid}`))
+        .catch((e) => {
+            setError(e instanceof Error ? e.message : "Something went wrong");
+        })
     };
 
 
