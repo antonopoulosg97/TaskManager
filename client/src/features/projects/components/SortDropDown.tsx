@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import {Link, useSearchParams} from "react-router";
 
 const OPTIONS = [
     { value: "", label: "Status" },
@@ -16,6 +16,16 @@ const SortDropdown = ({ sortBy }: SortDropdownProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
 
     const current = OPTIONS.find((o) => o.value === sortBy) ?? OPTIONS[0];
+
+    const [searchParams] = useSearchParams();
+
+    const sortUrl = (value: string) => {
+        const params = new URLSearchParams(searchParams);
+        if (value) params.set("sortBy", value);
+        else params.delete("sortBy");
+        params.delete("page");
+        return `?${params.toString()}`;
+    };
 
     useEffect(() => {
         if (!isOpen) return;
@@ -48,7 +58,7 @@ const SortDropdown = ({ sortBy }: SortDropdownProps) => {
                     {OPTIONS.map((option) => (
                         <Link
                             key={option.value}
-                            to={option.value ? `?sortBy=${option.value}` : "?"}
+                            to={sortUrl(option.value)}
                             onClick={() => setIsOpen(false)}
                             className={`block px-4 py-2 text-sm hover:bg-gray-100 ${
                                 option.value === sortBy ? "font-semibold text-blue-600" : "text-gray-700"

@@ -6,8 +6,9 @@ import {
 import {apiFetch} from "../../api/client.ts";
 
 // GET
-export async function getProjects(page: number, sortBy: string): Promise<PaginatedProjects> {
-    const data = await apiFetch(`/projects?pageNumber=${page}${sortBy ? `&sortBy=${sortBy}` : ""}`);
+export async function getProjects(page: number, sortBy: string, myProjects: boolean): Promise<PaginatedProjects> {
+    const data = await apiFetch(`/projects?pageNumber=${page}${sortBy ?
+        `&sortBy=${sortBy}` : ""}${myProjects ? "&myProjects=true" : ""}`);
     return paginatedProjectsSchema.parse(data)
 }
 
