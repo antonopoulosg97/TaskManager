@@ -1,6 +1,6 @@
 import {
     type PaginatedUsers,
-    paginatedUsersSchema,
+    paginatedUsersSchema, type UpdatePassword,
     type UpdateProfile,
     type UserReadOnly,
     userReadOnlySchema
@@ -20,4 +20,8 @@ export async function getUser(uuid: string) : Promise<UserReadOnly>{
 export async function updateProfile(body : UpdateProfile): Promise<UserReadOnly> {
     const data = await apiFetch("/users/me", {method: "PUT", body: JSON.stringify(body)});
     return userReadOnlySchema.parse(data)
+}
+
+export async function updatePassword(body : UpdatePassword): Promise<void> {
+    await apiFetch("/users/me/password", {method: "PUT", body: JSON.stringify(body)});
 }

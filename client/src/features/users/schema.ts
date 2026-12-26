@@ -65,6 +65,12 @@ export const updateProfileSchema = z.object({
     phoneNumber: z.string().nullable(),
 })
 
+export const updatePasswordSchema = z.object({
+    oldPassword: z.string(),
+    newPassword: z.string(),
+})
+
+export type UpdatePassword = z.infer<typeof updatePasswordSchema>;
 export type UpdateProfile = z.infer<typeof updateProfileSchema>;
 export type PaginatedUsers = z.infer<typeof paginatedUsersSchema>
 export type LoginValues = z.infer<typeof loginSchema>;
