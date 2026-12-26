@@ -24,15 +24,15 @@ namespace TaskManager.Security
             
             DateTime expiresAt = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("Jwt:ExpiresInMinutes"));
 
-            
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, user.Uuid.ToString()),
-                new(ClaimTypes.Name, user.Username),
-                new(ClaimTypes.Role, user.Role.Name)
-            };
 
-            
+            var claims = new List<Claim>
+                {
+                    new("sub", user.Uuid.ToString()),
+                    new("unique_name", user.Username),
+                    new("role", user.Role.Name)
+                };
+
+
             claims.AddRange(user.Role.Capabilities.Select(c => new Claim("capability", c.Name)));
 
             
