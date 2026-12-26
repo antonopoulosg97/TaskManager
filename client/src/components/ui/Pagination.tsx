@@ -58,7 +58,7 @@ const Pagination = ({ page, totalPages }: PaginationProps) => {
                 )
             )}
 
-            <PageLink to={pageUrl(page + 1)} disabled={page === totalPages}>›</PageLink>
+            <PageLink to={pageUrl(page + 1)} disabled={page >= totalPages}>›</PageLink>
         </div>
     );
 };

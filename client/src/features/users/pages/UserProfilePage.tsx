@@ -1,18 +1,48 @@
 import {Navigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
-import {MOCK_USER, MOCK_USERS} from "../mockUser.ts";
 import Card from "../../../components/ui/Card.tsx";
 import TextField from "../components/TextField.tsx";
+import {useEffect, useState} from "react";
+import type {UserReadOnly} from "../schema.ts";
+import {getUser} from "../api.ts";
+import {ApiError} from "../../../api/client.ts";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
+import Loading from "../../../components/ui/Loading.tsx";
 
 const UserProfilePage = () => {
 
     const {uuid} = useParams();
+    const {user : currentUser} = useAuth();
+    const [user, setUser] = useState<UserReadOnly | null>(null)
+    const [error, setError] = useState<string | null>(null)
+    const [isLoading, setIsLoading] = useState<boolean>(true)
+    const [notFound, setNotFound] = useState<boolean>(false)
 
-    const user = MOCK_USERS.find((u) => u.uuid === uuid);
+    useEffect(() => {
+        if(!uuid) return;
+        setIsLoading(true)
+        getUser(uuid)
+            .then((data) => {
+                setUser(data)
+                setError(null)
+            })
+            .catch((e) => {
+                if (e instanceof ApiError && e.status === 404) {
+                    setNotFound(true)
+                } else {
+                    setError(e instanceof Error ? e.message : "Something went wrong");
+                }
+            })
+            .finally(() => setIsLoading(false))
+    },[uuid])
 
-    if (!user) return <PageNotFound />;
+    if (notFound) return <PageNotFound />;
 
-    if (user.uuid === MOCK_USER.uuid) return <Navigate to="/profile" replace />
+    if (error) return <p>{error}</p>;
+
+    if (uuid === currentUser?.uuid ) return <Navigate to="/profile" replace />
+
+    if (isLoading || user === null) return <Loading />;
 
 
     return(
