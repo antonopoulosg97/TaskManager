@@ -1,9 +1,14 @@
 import {useNavigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
-import {MOCK_PROJECTS} from "../../projects/mockProjects.ts";
 import TaskForm from "../components/TaskForm.tsx";
-import type {TaskFormValues} from "../schema.ts";
+import {type CreateTask, type TaskFormValues} from "../schema.ts";
 import {SquarePlus} from "lucide-react";
+import {useEffect, useState} from "react";
+import {createTask} from "../api.ts";
+import type { ProjectReadOnly} from "../../projects/schema.ts";
+import {getProjectDetails} from "../../projects/api.ts";
+import {ApiError} from "../../../api/client.ts";
+import Loading from "../../../components/ui/Loading.tsx";
 
 const EMPTY_TASK: TaskFormValues = {
     name: "",
@@ -18,15 +23,51 @@ const CreateTaskPage = () => {
 
     const navigate = useNavigate();
     const { uuid } = useParams();
-    const project = MOCK_PROJECTS.find((p) => p.uuid === uuid);
+    const [project,setProject] = useState<ProjectReadOnly | null>(null)
+    const [notFound,setNotFound] = useState(false);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
 
-    if (!project) {
-        return <PageNotFound/>
-    }
+    useEffect(() => {
+        if(!uuid) return;
+        setIsLoading(true);
+        getProjectDetails(uuid)
+            .then((data) => {
+                setProject(data);
+                setError(null);
+            })
+            .catch((e) => {
+                if (e instanceof ApiError && e.status === 404) {
+                    setNotFound(true);
+                } else {
+                    setError(e instanceof Error ? e.message : "Something went wrong");
+                }
+            })
+            .finally(() => setIsLoading(false));
+    },[uuid])
 
-    // προσωρινό: όταν έρθει το API, εδώ θα γίνεται το POST /tasks
-    const handleSubmit = () => {
-        navigate(`/projects/${project.uuid}`);
+
+    if (notFound) return <PageNotFound />;
+
+    if (error) return <p>{error}</p>;
+
+    if (isLoading || project === null) return <Loading />;
+
+
+    const handleSubmit = (data: TaskFormValues) => {
+        const body: CreateTask = {
+            projectUuid: project.uuid,
+            name: data.name,
+            description: data.description !== "" ? data.description : null,
+            priority: data.priority,
+            dueDate: data.dueDate !== "" ? data.dueDate : null,
+            membersUuids: data.membersUuids,
+        }
+        createTask(body)
+            .then((task) => navigate(`/tasks/${task.uuid}`))
+            .catch((e) => {
+                setError(e instanceof Error ? e.message : "Something went wrong");
+            })
     };
 
     const handleCancel = () => {
