@@ -1,4 +1,10 @@
-import {type PaginatedUsers, paginatedUsersSchema, type UserReadOnly, userReadOnlySchema} from "./schema.ts";
+import {
+    type PaginatedUsers,
+    paginatedUsersSchema,
+    type UpdateProfile,
+    type UserReadOnly,
+    userReadOnlySchema
+} from "./schema.ts";
 import {apiFetch} from "../../api/client.ts";
 
 export async function getUsers(page: number = 1, pageSize: number = 10): Promise<PaginatedUsers> {
@@ -8,5 +14,10 @@ export async function getUsers(page: number = 1, pageSize: number = 10): Promise
 
 export async function getUser(uuid: string) : Promise<UserReadOnly>{
     const data = await apiFetch(`/users/${uuid}`);
+    return userReadOnlySchema.parse(data)
+}
+
+export async function updateProfile(body : UpdateProfile): Promise<UserReadOnly> {
+    const data = await apiFetch("/users/me", {method: "PUT", body: JSON.stringify(body)});
     return userReadOnlySchema.parse(data)
 }

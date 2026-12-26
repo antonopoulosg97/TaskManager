@@ -59,6 +59,13 @@ export const loginSchema = z.object({
 
 export const paginatedUsersSchema = paginatedSchema(userReadOnlySchema)
 
+export const updateProfileSchema = z.object({
+    firstname: z.string(),
+    lastname: z.string(),
+    phoneNumber: z.string().nullable(),
+})
+
+export type UpdateProfile = z.infer<typeof updateProfileSchema>;
 export type PaginatedUsers = z.infer<typeof paginatedUsersSchema>
 export type LoginValues = z.infer<typeof loginSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

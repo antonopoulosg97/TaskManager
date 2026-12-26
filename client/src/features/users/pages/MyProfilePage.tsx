@@ -1,42 +1,83 @@
 import Card from "../../../components/ui/Card.tsx";
-import {MOCK_USER} from "../mockUser.ts";
 import TextField from "../components/TextField.tsx";
 import {formatDate} from "../../../utils/formatDate.ts";
 import Button from "../../../components/ui/Button.tsx";
 import {SquarePen, KeyRound, SavePen, X} from "lucide-react";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {profileFormSchema, type ProfileFormValues} from "../schema.ts";
+import {profileFormSchema, type ProfileFormValues, type UserReadOnly} from "../schema.ts";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
+import {getUser, updateProfile} from "../api.ts";
+import Loading from "../../../components/ui/Loading.tsx";
 
 
 const MyProfilePage = () => {
-
+    const { user : currentUser } = useAuth();
     const navigate = useNavigate();
     const [isEditing, setEditing] = useState(false);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [user, setUser] = useState<UserReadOnly | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
 
     const {
         register,
         handleSubmit,
         reset,
-        formState: {errors},
+        setError: setFormError,
+        formState: {errors, isDirty},
     } = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
         defaultValues: {
-            firstname: MOCK_USER.firstname,
-            lastname: MOCK_USER.lastname,
-            phoneNumber: MOCK_USER.phoneNumber ?? "",
+            firstname: "",
+            lastname: "",
+            phoneNumber:"",
         },
         disabled: !isEditing,
     });
+
+    useEffect(() => {
+        if (!currentUser) return
+        setIsLoading(true);
+        getUser(currentUser?.uuid)
+            .then((data) => {
+                setUser(data);
+                reset({
+                    firstname: data.firstname,
+                    lastname: data.lastname,
+                    phoneNumber: data.phoneNumber ?? "",
+                });
+                setError(null);
+            })
+            .catch((e) => {
+                setError(e instanceof Error ? e.message : "Something went wrong");
+            })
+            .finally(() => setIsLoading(false));
+    },[currentUser, reset])
+
+    if (error) return <p>{error}</p>
+
+    if (isLoading || user === null) return <Loading />;
 
     const handleEdit = () => {
         setEditing(true);
     }
     const onSubmit = (data: ProfileFormValues) => {
-        reset(data);
-        setEditing(false);
+        if (!isDirty) {
+            setEditing(false);
+            return;
+        }
+        updateProfile({...data, phoneNumber: data.phoneNumber || null})
+        .then(() => {
+            reset(data);
+            setEditing(false);
+        })
+            .catch((e) => {
+                setFormError("root", {message: e instanceof Error ? e.message : "Something went wrong"});
+            })
+
     };
     const handleCancel = () => {
         reset();
@@ -56,7 +97,7 @@ const MyProfilePage = () => {
                         <TextField
                             id="username"
                             label="Username"
-                            value={MOCK_USER.username}
+                            value={user.username}
                             disabled addClass="w-68"/>
                         <TextField
                             id="firstname"
@@ -80,9 +121,12 @@ const MyProfilePage = () => {
                             error={errors.phoneNumber?.message}
                             addClass="w-68"
                         />
-                        <TextField id="role" label="Role" value={MOCK_USER.role} disabled addClass="w-68" />
-                        <TextField id="created_at" label="Created At" value={formatDate(MOCK_USER.createdAt)} disabled addClass="w-68" />
+                        <TextField id="role" label="Role" value={user.role} disabled addClass="w-68" />
+                        <TextField id="created_at" label="Created At" value={formatDate(user.createdAt)} disabled addClass="w-68" />
 
+                        {errors.root && (
+                            <p className="text-sm text-red-600 text-center">{errors.root.message}</p>
+                        )}
 
                         {!isEditing ? (
                             <div className="space-x-4">
