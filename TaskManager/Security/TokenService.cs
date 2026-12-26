@@ -25,6 +25,8 @@ namespace TaskManager.Security
             DateTime expiresAt = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("Jwt:ExpiresInMinutes"));
 
 
+            // Σύντομα ονόματα του προτύπου JWT. Όταν το ASP.NET διαβάζει το token, τα μετατρέπει σε
+            // ClaimTypes.NameIdentifier, ClaimTypes.Name και ClaimTypes.Role.
             var claims = new List<Claim>
                 {
                     new("sub", user.Uuid.ToString()),
