@@ -12,6 +12,12 @@ export class ApiError extends Error {
         this.status = status;
     }
 }
+let onUnauthorized: (() => void) | null = null;
+
+export const setOnUnauthorized = (handler: (() => void) | null): void => {
+    onUnauthorized = handler;
+}
+
 
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<unknown> {
     const token = getToken();
@@ -24,6 +30,7 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
     })
 
     if (!res.ok) {
+        if (res.status === 401 && path !== "/auth/login") onUnauthorized?.();
         const problem = await res.json().catch(() => null)
         throw new ApiError(problem?.detail ?? "Something went wrong", res.status)
     }

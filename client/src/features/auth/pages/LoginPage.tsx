@@ -1,7 +1,7 @@
 import AuthCard from "../components/AuthCard.tsx";
 import FormInput from "../../../components/ui/FormInput.tsx";
 import Button from "../../../components/ui/Button.tsx";
-import {Link, Navigate} from "react-router";
+import {Link, Navigate, useLocation} from "react-router";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {loginSchema, type LoginValues} from "../../users/schema.ts";
@@ -10,6 +10,8 @@ import {useAuth} from "../hooks/useAuth.ts";
 
 const LoginPage = () => {
 
+    const location = useLocation();
+    const from = location.state?.from ?? "/projects";
     const { user, signIn } = useAuth();
     const {
         register,
@@ -24,7 +26,7 @@ const LoginPage = () => {
         },
     });
 
-    if (user !== null) return <Navigate to="/projects" replace />;
+    if (user !== null) return <Navigate to={from} replace />;
 
 
     const onSubmit = (data: LoginValues) => {
