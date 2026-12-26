@@ -1,7 +1,6 @@
 import {useNavigate, useParams} from "react-router";
 import PageNotFound from "../../../pages/PageNotFound.tsx";
 import type {ProjectDetails, ProjectFormValues, UpdateProject} from "../schema.ts";
-import { MOCK_USERS} from "../../users/mockUser.ts";
 import {SavePen} from "lucide-react";
 import ProjectForm from "../components/ProjectForm.tsx";
 import {getProjectDetails, updateProject} from "../api.ts";
@@ -51,8 +50,8 @@ const EditProjectPage = () => {
     const isCreatorMember = project.members.some((member) => member.uuid === project.createdBy.uuid);
 
     const availableUsers = isCreatorMember
-        ? MOCK_USERS
-        : MOCK_USERS.filter((user) => user.uuid !== project.createdBy.uuid);
+        ? users
+        : users.filter((user) => user.uuid !== project.createdBy.uuid);
 
     const projectValues : ProjectFormValues = {
         name: project.name,
