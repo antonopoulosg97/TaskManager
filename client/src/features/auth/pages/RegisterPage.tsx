@@ -6,6 +6,8 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {registerSchema, type RegisterValues} from "../../users/schema.ts";
 import {useAuth} from "../hooks/useAuth.ts";
+import {signUp} from "../api.ts";
+import type {SignUp} from "../schema.ts";
 
 const RegisterPage = () => {
 
@@ -14,6 +16,7 @@ const RegisterPage = () => {
     const {
         register,
         handleSubmit,
+        setError,
         formState: {errors},
     } = useForm<RegisterValues>({
         resolver: zodResolver(registerSchema),
@@ -26,10 +29,24 @@ const RegisterPage = () => {
             confirmPassword: "",
         },
     });
+
     if (user !== null) return <Navigate to="/projects" replace />;
 
-    const onSubmit = () => {
-        navigate("/");
+    const onSubmit = (data : RegisterValues) => {
+        const body: SignUp = {
+            username: data.username,
+            password: data.password,
+            firstname: data.firstname,
+            lastname: data.lastname,
+            phoneNumber: data.phoneNumber !== "" ? data.phoneNumber : null,
+        }
+
+        signUp(body)
+            .then(() => navigate("/"))
+            .catch((e) => {
+                setError("root", {message: e instanceof Error ? e.message : "Something went wrong"})
+            })
+
     };
 
     return (
@@ -85,6 +102,9 @@ const RegisterPage = () => {
                             registration={register("confirmPassword")}
                             error={errors.confirmPassword?.message}
                         />
+                        {errors.root && (
+                            <p className="text-sm text-red-600 text-center">{errors.root.message}</p>
+                        )}
                         <Button label="Sign up" type="submit" addClass="w-60"/>
                     </form>
                     <p className="text-center text-sm text-gray-600 mt-4">

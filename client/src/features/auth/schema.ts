@@ -13,7 +13,15 @@ export const tokenClaimsSchema = z.object({
     exp: z.number(),
 })
 
+export const signUpSchema = z.object({
+    username: z.string(),
+    password: z.string(),
+    firstname: z.string(),
+    lastname: z.string(),
+    phoneNumber: z.string().nullable(),
+})
 
+export type SignUp = z.infer<typeof signUpSchema>
 export type TokenResponse = z.infer<typeof tokenSchema>
 export type AuthUser = {
     uuid: string;
