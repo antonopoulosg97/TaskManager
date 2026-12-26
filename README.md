@@ -204,7 +204,7 @@ Authorization: Bearer <token>
 
 | Method | Route | Access | Description |
 |---|---|---|---|
-| POST | `/auth/register/user` | Public | Create an account with the EMPLOYEE role |
+| POST | `/auth/register` | Public | Create an account with the EMPLOYEE role |
 | POST | `/auth/login` | Public | Get a login token |
 
 ### Users

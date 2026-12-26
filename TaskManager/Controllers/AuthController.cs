@@ -23,7 +23,7 @@ namespace TaskManager.Controllers
         /// <response code="201">Returns the created user.</response>
         /// <response code="400">If the request body is invalid.</response>
         /// <response code="409">If the username is already taken.</response>
-        [HttpPost("register/user")]
+        [HttpPost("register")]
         [ProducesResponseType(typeof(UserReadOnlyDTO),StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
