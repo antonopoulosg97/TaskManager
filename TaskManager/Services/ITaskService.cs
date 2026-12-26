@@ -15,6 +15,6 @@ namespace TaskManager.Services
         Task<TaskReadOnlyDTO> UpdateTaskAsync(Guid uuid, Guid callerUuid, UpdateTaskDTO dto);
 
         // Everyone.
-        Task<TaskReadOnlyDTO> GetTaskByUuidAsync(Guid uuid, CancellationToken ct = default);
+        Task<TaskReadOnlyDTO> GetTaskByUuidAsync(Guid uuid, Guid callerUuid, bool onlyOwnProjects, CancellationToken ct = default);
     }
 }

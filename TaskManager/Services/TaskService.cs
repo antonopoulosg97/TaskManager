@@ -104,10 +104,16 @@ namespace TaskManager.Services
 
         }
 
-        public async Task<TaskReadOnlyDTO> GetTaskByUuidAsync(Guid uuid, CancellationToken ct = default)
+        public async Task<TaskReadOnlyDTO> GetTaskByUuidAsync(Guid uuid, Guid callerUuid, bool onlyOwnProjects, CancellationToken ct = default)
         {
             ProjectTask task = await _projectTaskRepository.GetDetailsAsync(uuid, ct)
                 ?? throw new EntityNotFoundException("Task", $"Task with uuid {uuid} not found.");
+            if (onlyOwnProjects)
+            {
+                IEnumerable<User> projectMembers = await _userRepository.GetByProjectAsync(task.Project.Uuid);
+                if (!projectMembers.Any(u => u.Uuid == callerUuid))
+                    throw new EntityForbiddenException("Task", "You are not a member of this project.");
+            }
             return _mapper.Map<TaskReadOnlyDTO>(task);
         }
 

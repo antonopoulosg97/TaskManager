@@ -25,7 +25,7 @@ namespace TaskManager.Repositories
         }
 
         public async Task<(IEnumerable<Project> Items, int TotalCount)> GetPagedAsync(
-            int page, int pageSize, ProjectSortBy? sortBy, CancellationToken ct = default)
+            int page, int pageSize, ProjectSortBy? sortBy, Guid callerUuid, bool onlyOwnProjects, CancellationToken ct = default)
         {
             IQueryable<Project> query = _dbSet
                 .AsNoTracking()
@@ -33,6 +33,9 @@ namespace TaskManager.Repositories
                 .Include(p => p.Users)
                 .Include(p => p.ProjectTasks)
                 .AsSplitQuery();
+
+            if (onlyOwnProjects)                                             
+                query = query.Where(p => p.Users.Any(u => u.Uuid == callerUuid));
 
             IOrderedQueryable<Project> ordered = sortBy switch
             {

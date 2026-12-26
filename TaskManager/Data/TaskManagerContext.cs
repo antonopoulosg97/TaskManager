@@ -69,8 +69,8 @@ namespace TaskManager.Data
                        new { RolesId = 2, CapabilitiesId = 6 },
                        new { RolesId = 2, CapabilitiesId = 8 },
                        // EMPLOYEE: view projects + view tasks
-                       new { RolesId = 3, CapabilitiesId = 1 }, 
-                       new { RolesId = 3, CapabilitiesId = 6 }
+                       new { RolesId = 3, CapabilitiesId = 6 }, 
+                       new { RolesId = 3, CapabilitiesId = 9 }
                        );
                     });
 
@@ -98,7 +98,8 @@ namespace TaskManager.Data
                    new Capability { Id = 5, Name = "MANAGE_TASKS", Description = "Create, edit and delete tasks" },
                    new Capability { Id = 6, Name = "VIEW_TASKS", Description = "View tasks" },
                    new Capability { Id = 7, Name = "MANAGE_USERS", Description = "Manage users and roles" },
-                   new Capability { Id = 8, Name = "VIEW_USERS", Description = "View users" }
+                   new Capability { Id = 8, Name = "VIEW_USERS", Description = "View users" },
+                   new Capability { Id = 9, Name = "VIEW_OWN_PROJECTS", Description = "View only the projects they are a member of" }
                 );
             });
 

@@ -149,12 +149,12 @@ namespace TaskManager.Migrations
                         },
                         new
                         {
-                            CapabilitiesId = 1,
+                            CapabilitiesId = 6,
                             RolesId = 3
                         },
                         new
                         {
-                            CapabilitiesId = 6,
+                            CapabilitiesId = 9,
                             RolesId = 3
                         });
                 });
@@ -231,6 +231,12 @@ namespace TaskManager.Migrations
                             Id = 8,
                             Description = "View users",
                             Name = "VIEW_USERS"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "View only the projects they are a member of",
+                            Name = "VIEW_OWN_PROJECTS"
                         });
                 });
 

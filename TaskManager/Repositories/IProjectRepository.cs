@@ -7,7 +7,7 @@ namespace TaskManager.Repositories
     {
         Task<Project?> GetDetailsAsync(Guid uuid, CancellationToken ct = default);        // includes creator, members and tasks
         Task<(IEnumerable<Project> Items, int TotalCount)> GetPagedAsync(
-            int page, int pageSize, ProjectSortBy? sortBy, CancellationToken ct = default);
+            int page, int pageSize, ProjectSortBy? sortBy, Guid callerUuid, bool onlyOwnProjects, CancellationToken ct = default);
         Task<bool> NameExistsAsync(string name, CancellationToken ct = default);
     }
 }

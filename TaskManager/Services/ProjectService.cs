@@ -85,21 +85,23 @@ namespace TaskManager.Services
             _logger.LogInformation("Project {Uuid} deleted", uuid);
         }
 
-        public async Task<PaginatedResult<ProjectReadOnlyDTO>> GetAllProjectsAsync(int page, int pageSize, ProjectSortBy? sortBy, CancellationToken ct = default)
+        public async Task<PaginatedResult<ProjectReadOnlyDTO>> GetAllProjectsAsync(int page, int pageSize, ProjectSortBy? sortBy, Guid callerUuid, bool onlyOwnProjects, CancellationToken ct = default)
         {
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
-            var (projects, totalCount) = await _projectRepository.GetPagedAsync(page, pageSize, sortBy, ct);
+            var (projects, totalCount) = await _projectRepository.GetPagedAsync(page, pageSize, sortBy, callerUuid, onlyOwnProjects, ct);
 
             List<ProjectReadOnlyDTO> data = _mapper.Map<List<ProjectReadOnlyDTO>>(projects);
             return new PaginatedResult<ProjectReadOnlyDTO>(data, totalCount, page, pageSize);
         }
 
-        public async Task<ProjectDetailsDTO> GetProjectByUuidAsync(Guid uuid, CancellationToken ct = default)
+        public async Task<ProjectDetailsDTO> GetProjectByUuidAsync(Guid uuid, Guid callerUuid, bool onlyOwnProjects, CancellationToken ct = default)
         {
             Project project = await _projectRepository.GetDetailsAsync(uuid, ct)
                 ?? throw new EntityNotFoundException("Project", $"Project with uuid {uuid} not found.");
+            if (onlyOwnProjects && !project.Users.Any(u => u.Uuid == callerUuid))
+                throw new EntityForbiddenException("Project", "You are not a member of this project.");
             return _mapper.Map<ProjectDetailsDTO>(project);
         }
 

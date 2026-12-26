@@ -211,8 +211,8 @@ Authorization: Bearer <token>
 
 | Method | Route | Access | Description |
 |---|---|---|---|
-| GET | `/users` | Admin | List users, with paging and sorting |
-| GET | `/users/{uuid}` | Own profile or admin | Get a user |
+| GET | `/users` | Manager or admin | List users, with paging and sorting |
+| GET | `/users/{uuid}` | Logged in | Get a user |
 | PUT | `/users/me` | Logged in | Update your own profile |
 | PUT | `/users/me/password` | Logged in | Change your password |
 | PUT | `/users/{uuid}` | Admin | Update a user and their role |
@@ -222,8 +222,8 @@ Authorization: Bearer <token>
 
 | Method | Route | Access | Description |
 |---|---|---|---|
-| GET | `/projects` | Logged in | List projects, with paging and sorting |
-| GET | `/projects/{uuid}` | Logged in | Get a project with its members and tasks |
+| GET | `/projects` | Logged in | List projects, with paging and sorting. Employees get only the projects they are a member of |
+| GET | `/projects/{uuid}` | Project member, manager or admin | Get a project with its members and tasks |
 | POST | `/projects` | Manager or admin | Create a project |
 | PUT | `/projects/{uuid}` | Manager or admin | Update a project and replace its members |
 | DELETE | `/projects/{uuid}` | Manager or admin | Delete a project and its tasks |
@@ -234,12 +234,12 @@ Authorization: Bearer <token>
 
 | Method | Route | Access | Description |
 |---|---|---|---|
-| GET | `/tasks/{uuid}` | Logged in | Get a task |
+| GET | `/tasks/{uuid}` | Project member, manager or admin | Get a task |
 | POST | `/tasks` | Project member with manager or admin role | Create a task |
 | PUT | `/tasks/{uuid}` | Task creator or admin | Update a task and replace its members |
 | DELETE | `/tasks/{uuid}` | Task creator or admin | Delete a task |
 
-List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`.
+List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`. `/projects` also accepts `myProjects=true`, which returns only the projects the caller is a member of.
 
 ## Roles and rules
 
@@ -247,11 +247,11 @@ List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`.
 |---|---|---|
 | 1 | ADMIN | Everything, including managing users |
 | 2 | MANAGER | Create, edit and delete projects and tasks |
-| 3 | EMPLOYEE | View projects and tasks |
+| 3 | EMPLOYEE | View the projects they are a member of and the tasks in them |
 
 New accounts are employees. An admin changes a role with `PUT /users/{uuid}`.
 
-- Everyone who is logged in can see all projects, their members and their tasks.
+- Admins and managers can see all projects, their members and their tasks. Employees see only the projects they are a member of, with all the tasks in them.
 - Project creators are added as members automatically, and so are task creators.
 - Every task member must also be a member of the project.
 - Managers join and leave projects on their own. Employees are added and removed by managers.
@@ -377,7 +377,7 @@ erDiagram
     ProjectTask }o--o{ User : "members (ProjectTasksUsers)"
 ```
 
-- **User** has one **Role**. A role has many **Capabilities** (`MANAGE_USERS`, `CREATE_PROJECT`, `EDIT_PROJECT`, `DELETE_PROJECT`, `MANAGE_TASKS`).
+- **User** has one **Role**. A role has many **Capabilities** (`MANAGE_USERS`, `VIEW_USERS`, `CREATE_PROJECT`, `EDIT_PROJECT`, `DELETE_PROJECT`, `MANAGE_TASKS`, `VIEW_PROJECTS`, `VIEW_OWN_PROJECTS`, `VIEW_TASKS`).
 - **Project** has a creator, a list of members, a status (`Todo`, `InProgress`, `Done`, `Cancelled`) and an optional due date.
 - **ProjectTask** belongs to one project and has a creator, members, a status, a priority (`Low`, `Medium`, `High`, `Critical`) and an optional due date.
 - `User`, `Project` and `ProjectTask` inherit `BaseEntity`: a `Uuid`, `CreatedAt`, `UpdatedAt`, `IsDeleted` and `DeletedAt`.
@@ -394,7 +394,7 @@ The database is created from the model (code first). `TaskManagerContext` descri
 
 1. `POST /auth/login` checks the password against its BCrypt hash and returns a JWT signed with `Jwt:Secret`, valid for `Jwt:ExpiresInMinutes`.
 2. The token holds the user's UUID, username, role and one `capability` claim for each capability of the role.
-3. Each capability is an authorization policy. Controllers use `[Authorize]` for logged-in routes and `[Authorize(Policy = "...")]` for routes that need a capability.
+3. Each capability that protects a route is an authorization policy. `VIEW_PROJECTS` has no policy: the project and task controllers read it to decide whether the caller sees every project or only their own. Controllers use `[Authorize]` for logged-in routes and `[Authorize(Policy = "...")]` for routes that need a capability.
 4. Services check the capability again against the database, so a token issued before a role change can't be used for something the new role doesn't allow. Then they apply the ownership and membership rules listed in [Roles and rules](#roles-and-rules).
 
 ### Errors

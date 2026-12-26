@@ -57,13 +57,15 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 - `DTO/` – suffix `DTO` (`Create...`, `Update...`, `...ReadOnlyDTO`, `...SummaryDTO`, `...DetailsDTO`). Mapping with AutoMapper in `Configuration/MapperConfig.cs`.
 - `Core/PaginatedResult<T>` – paging wrapper. List endpoints take `pageNumber`, `pageSize`, `sortBy` (`Enums/ProjectSortBy`, `Enums/UserSortBy`).
 - `Enums/` – explicitly numbered from 1. `JsonStringEnumConverter` is registered globally.
-- `Security/` – `EncryptionUtil` (BCrypt) and `TokenService` (JWT with `NameIdentifier` = Uuid, `Name`, `Role`, and one `capability` claim per capability).
+- `Security/` – `EncryptionUtil` (BCrypt) and `TokenService` (JWT with `sub` = Uuid, `unique_name`, `role`, and one `capability` claim per capability; ASP.NET Core maps the first three back to `ClaimTypes` when it reads the token).
 - `Exceptions/` + `Handlers/GlobalExceptionHandler.cs` – `AppException` (with `Code`) subclasses map to ProblemDetails: `EntityNotFound` 404, `EntityAlreadyExists` 409, `InvalidArgument` 400, `EntityNotAuthorized` 401, `EntityForbidden` 403, anything else 500.
 
 ## Permissions
 
 - Roles (seeded by migration): ADMIN (1), MANAGER (2), EMPLOYEE (3). `Role` ↔ `Capability` many-to-many via `RolesCapabilities`.
-- Capabilities: `MANAGE_USERS`, `CREATE_PROJECT`, `EDIT_PROJECT`, `DELETE_PROJECT`, `MANAGE_TASKS`. Each is an authorization policy (`[Authorize(Policy = "...")]`) that checks the `capability` claim.
+- Capabilities: `MANAGE_USERS`, `CREATE_PROJECT`, `EDIT_PROJECT`, `DELETE_PROJECT`, `MANAGE_TASKS`, `VIEW_USERS` (admin and manager). Each is an authorization policy (`[Authorize(Policy = "...")]`) that checks the `capability` claim.
+- View capabilities without a policy: `VIEW_PROJECTS` (admin and manager), `VIEW_OWN_PROJECTS` (employee), `VIEW_TASKS` (everyone).
+- Project visibility: with `VIEW_PROJECTS` the caller sees every project, and `GET /projects?myProjects=true` limits the list to the projects they are a member of. Without it (employee) they only ever see the projects they are a member of, and the tasks of those projects.
 - Services check again against the database (e.g. `user.Role.Capabilities`) and apply ownership/membership rules (task creator or admin, task members must be project members, last admin is protected). The full rule list is in `README.md` under "Roles and rules".
 
 ## Domain model
