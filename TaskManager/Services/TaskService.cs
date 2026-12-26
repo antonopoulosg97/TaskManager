@@ -142,7 +142,7 @@ namespace TaskManager.Services
 
 
             task.Name = dto.Name ?? task.Name;
-            task.Description = dto.Description ?? task.Description;
+            task.Description = dto.Description;
             task.Priority = dto.Priority ?? task.Priority;
             task.Status = dto.Status ?? task.Status;
             task.DueDate = dto.DueDate;
