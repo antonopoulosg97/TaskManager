@@ -1,5 +1,7 @@
+import {getToken} from "./token.ts";
+
 const API_URL = import.meta.env.VITE_API_URL
-const TOKEN = import.meta.env.VITE_TOKEN
+
 
 
 export class ApiError extends Error {
@@ -12,11 +14,12 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<unknown> {
+    const token = getToken();
     const res = await fetch(`${API_URL}${path}`, {
         ...options,
         headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${TOKEN}`
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
         }
     })
 

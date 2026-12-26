@@ -5,7 +5,8 @@ import {Link, useNavigate} from "react-router";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {loginSchema, type LoginValues} from "../../users/schema.ts";
-import {MOCK_USER} from "../../users/mockUser.ts";
+import {login} from "../api.ts";
+import {saveToken} from "../../../api/token.ts";
 
 const LoginPage = () => {
 
@@ -24,13 +25,16 @@ const LoginPage = () => {
         },
     });
 
-    // προσωρινό: όταν έρθει το API, εδώ θα γίνεται το sign in στον server
+
     const onSubmit = (data: LoginValues) => {
-        if (data.username !== MOCK_USER.username) {
-            setError("root", { message: "Invalid username or password." });
-            return;
-        }
-        navigate("/projects");
+        login(data)
+            .then((result) => {
+                saveToken(result.token);
+                navigate("/projects");
+            })
+            .catch((e) => {
+                setError("root", {message: e instanceof Error ? e.message : "Something went wrong"})
+            })
     };
 
     return (
