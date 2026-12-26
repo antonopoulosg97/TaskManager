@@ -24,15 +24,23 @@ const TaskForm = ({title, defaultValues, projectMembers, showStatus, buttonLabel
     const {
         register,
         handleSubmit,
-        formState: {errors},
+        formState: {errors, isDirty},
     } = useForm<TaskFormValues>({
         resolver: zodResolver(taskFormSchema),
         defaultValues: defaultValues,
     });
 
+    const handleFormSubmit = (data: TaskFormValues) => {
+        if (!isDirty) {
+            onCancel();
+            return;
+        }
+        onSubmit(data);
+    };
+
     return (
         <Card addClass="w-full max-w-lg">
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+            <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4" noValidate>
                 <h1 className="text-xl text-brand text-center">{title}</h1>
 
                 <TextField
