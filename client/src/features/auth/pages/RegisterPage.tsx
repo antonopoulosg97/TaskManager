@@ -1,15 +1,16 @@
 import AuthCard from "../components/AuthCard.tsx";
 import FormInput from "../../../components/ui/FormInput.tsx";
 import Button from "../../../components/ui/Button.tsx";
-import {Link, useNavigate} from "react-router";
+import {Link, Navigate, useNavigate} from "react-router";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {registerSchema, type RegisterValues} from "../../users/schema.ts";
+import {useAuth} from "../hooks/useAuth.ts";
 
 const RegisterPage = () => {
 
     const navigate = useNavigate();
-
+    const { user } = useAuth();
     const {
         register,
         handleSubmit,
@@ -25,6 +26,7 @@ const RegisterPage = () => {
             confirmPassword: "",
         },
     });
+    if (user !== null) return <Navigate to="/projects" replace />;
 
     const onSubmit = () => {
         navigate("/");

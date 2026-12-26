@@ -12,6 +12,7 @@ import type {ProjectDetails} from "../schema.ts";
 import {deleteProject, getProjectDetails, joinProject, leaveProject} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import {ApiError} from "../../../api/client.ts";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 
 
@@ -20,6 +21,10 @@ const ProjectDetailsPage = () => {
 
     const { uuid } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const canEditProject = user?.capabilities.includes("EDIT_PROJECT") ?? false;
+    const canDeleteProject = user?.capabilities.includes("DELETE_PROJECT") ?? false;
+    const canManageTasks = user?.capabilities.includes("MANAGE_TASKS") ?? false;
 
     const [project, setProject] = useState<ProjectDetails | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -104,8 +109,8 @@ const ProjectDetailsPage = () => {
             .finally(() => setIsLeaveOpen(false));
     };
 
-    const isManager = true;   // προσωρινό, μέχρι το login
-    const isMember = project.members.some((member) => member.uuid === import.meta.env.VITE_DEV_USER_UUID);
+    const isMember = project.members.some((member) => member.uuid === user?.uuid);
+
 
 
     return (
@@ -116,7 +121,8 @@ const ProjectDetailsPage = () => {
                         Back
                     </Link>
                     <DetailsActions
-                        isManager={isManager}
+                        canEdit={canEditProject}
+                        canDelete={canDeleteProject}
                         isMember={isMember}
                         onEdit={handleEditProject}
                         onDelete={handleOpenDelete}
@@ -141,7 +147,7 @@ const ProjectDetailsPage = () => {
 
                        <div className="flex items-center justify-between border-t pt-4">
                            <p className="font-medium">Tasks ({project.tasks.length})</p>
-                           {isManager && isMember && (
+                           {canManageTasks && isMember && (
                                <Button label="Create Task" onClick={handleCreateTask}  variant="secondary" />
                            )}
 

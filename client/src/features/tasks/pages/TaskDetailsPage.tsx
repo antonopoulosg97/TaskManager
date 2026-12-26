@@ -9,6 +9,7 @@ import type {TaskReadOnly} from "../schema.ts";
 import {deleteTask, getTask} from "../api.ts";
 import {ApiError} from "../../../api/client.ts";
 import Loading from "../../../components/ui/Loading.tsx";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 const TaskDetailsPage = () => {
 
@@ -18,9 +19,10 @@ const TaskDetailsPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true)
     const [error, setError] = useState<string | null>(null)
     const [notFound, setNotFound] = useState<boolean>(false)
+    const { user } = useAuth();
 
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-    const isManager = true; // προσωρινό, μέχρι το login
+
 
     useEffect(() => {
         if(!uuid) return;
@@ -45,6 +47,11 @@ const TaskDetailsPage = () => {
     if(error) return <p>{error}</p>;
 
     if(isLoading || task === null) return <Loading />
+
+    const canManageUsers = user?.capabilities.includes("MANAGE_USERS") ?? false;
+    const isCreator = task.createdBy.uuid === user?.uuid;
+    const canManageTasks = user?.capabilities.includes("MANAGE_TASKS") ?? false;
+    const canEditOrDeleteTask = canManageTasks && (isCreator || canManageUsers);
 
     const handleOpenDelete = () => {
         setIsDeleteOpen(true);
@@ -73,7 +80,11 @@ const TaskDetailsPage = () => {
                     <Link to={`/projects/${task.projectUuid}`} className="hover:underline underline-offset-3">
                         Back
                     </Link>
-                    <DetailsActions isManager={isManager} onEdit={handleEdit} onDelete={handleOpenDelete} />
+                    <DetailsActions
+                        canEdit={canEditOrDeleteTask}
+                        canDelete={canEditOrDeleteTask}
+                        onEdit={handleEdit}
+                        onDelete={handleOpenDelete} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

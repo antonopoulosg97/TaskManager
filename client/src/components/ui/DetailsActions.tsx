@@ -2,7 +2,8 @@ import { SquareArrowLeftExit, SquareArrowRightEnter, SquarePen, Trash } from "lu
 import Button from "./Button.tsx";
 
 interface DetailsActionsProps {
-    isManager: boolean;
+    canEdit: boolean;
+    canDelete: boolean;
     isMember?: boolean;
     onEdit?: () => void;
     onDelete?: () => void;
@@ -10,19 +11,17 @@ interface DetailsActionsProps {
     onLeave?: () => void;
 }
 
-const DetailsActions = ({ isManager, isMember, onEdit, onDelete, onJoin, onLeave}: DetailsActionsProps) => {
+const DetailsActions = ({ canEdit, canDelete, isMember, onEdit, onDelete, onJoin, onLeave}: DetailsActionsProps) => {
 
-    if (!isManager) {
-        return null;
-    }
+    if (!canEdit && !canDelete) return null;
     return (
         <div className="flex items-center gap-2">
-            {isMember !== undefined && (
+            {canEdit && isMember !== undefined && (
                 isMember ?
                     <Button label="Leave" variant="leave" type="button" onClick={onLeave} icon={<SquareArrowLeftExit size={16}/>}/>
                 : <Button label="Join" variant="join" type="button" onClick={onJoin} icon={<SquareArrowRightEnter size={16}/>}/>)}
-            <Button label="Edit" variant="edit" type="button" onClick={onEdit} icon={<SquarePen size={16}/>}/>
-            <Button label="Delete" variant="delete" type="button" onClick={onDelete} icon={<Trash size={16}/>}/>
+            {canEdit && <Button label="Edit" variant="edit" type="button" onClick={onEdit} icon={<SquarePen size={16}/>}/>}
+            {canDelete && <Button label="Delete" variant="delete" type="button" onClick={onDelete} icon={<Trash size={16}/>}/>}
         </div>
     )
 };

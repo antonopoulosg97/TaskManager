@@ -1,17 +1,18 @@
 import {useEffect, useRef, useState} from "react";
-import {Link} from "react-router";
-import {MOCK_USER} from "../../features/users/mockUser.ts";
+import {Link, useNavigate} from "react-router";
+import {useAuth} from "../../features/auth/hooks/useAuth.ts";
+
 
 const Header = () => {
 
     const [isOpen, setIsOpen] = useState(false);
 
     const menuRef = useRef<HTMLElement>(null);
+    const { user, signOut } = useAuth();
+    const navigate = useNavigate();
+    const initial = user?.username[0].toUpperCase();
 
-    const user = MOCK_USER;
-    const initial = user.firstname[0].toUpperCase();
 
-    const isLoggedIn = true;
 
     const toggleOpen = () => {
         setIsOpen(prev => !prev);
@@ -32,6 +33,11 @@ const Header = () => {
         };
     }, [isOpen]);
 
+    const handleLogout = () => {
+        signOut();
+        setIsOpen(false);
+        navigate("/");
+    }
 
 
     return (
@@ -43,7 +49,7 @@ const Header = () => {
                    </nav>
                    <nav ref={menuRef} className="relative flex gap-4 text-white font-medium">
 
-                       {isLoggedIn ? (
+                       {user ? (
 
                                <div className="flex items-center gap-3">
                                    <span>{user.role}</span>
@@ -62,7 +68,7 @@ const Header = () => {
                        {isOpen && (
                        <div className="absolute right-0 top-full mt-2 w-20 bg-white text-gray-800 shadow-md rounded-md">
                            <Link to="/profile" className="block text-center py-2 hover:bg-gray-100">Profile</Link>
-                           <button className="block w-full text-center py-2 hover:bg-gray-100">Logout</button>
+                           <button className="block w-full text-center py-2 hover:bg-gray-100" onClick={handleLogout}>Logout</button>
                        </div>
                        )}
                    </nav>

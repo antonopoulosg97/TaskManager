@@ -1,17 +1,16 @@
 import AuthCard from "../components/AuthCard.tsx";
 import FormInput from "../../../components/ui/FormInput.tsx";
 import Button from "../../../components/ui/Button.tsx";
-import {Link, useNavigate} from "react-router";
+import {Link, Navigate} from "react-router";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {loginSchema, type LoginValues} from "../../users/schema.ts";
 import {login} from "../api.ts";
-import {saveToken} from "../../../api/token.ts";
+import {useAuth} from "../hooks/useAuth.ts";
 
 const LoginPage = () => {
 
-    const navigate = useNavigate();
-
+    const { user, signIn } = useAuth();
     const {
         register,
         handleSubmit,
@@ -25,12 +24,13 @@ const LoginPage = () => {
         },
     });
 
+    if (user !== null) return <Navigate to="/projects" replace />;
+
 
     const onSubmit = (data: LoginValues) => {
         login(data)
             .then((result) => {
-                saveToken(result.token);
-                navigate("/projects");
+                signIn(result.token);
             })
             .catch((e) => {
                 setError("root", {message: e instanceof Error ? e.message : "Something went wrong"})

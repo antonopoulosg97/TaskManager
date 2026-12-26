@@ -1,12 +1,13 @@
 import ProjectForm from "../components/ProjectForm.tsx";
 import type {CreateProject, ProjectFormValues} from "../schema.ts";
 import {SquarePlus} from "lucide-react";
-import {useNavigate} from "react-router";
+import {Navigate, useNavigate} from "react-router";
 import {useEffect, useState} from "react";
 import type {UserSummary} from "../../users/schema.ts";
 import {getUsers} from "../../users/api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import {createProject} from "../api.ts";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 
 const EMPTY_PROJECT: ProjectFormValues = {
@@ -25,6 +26,7 @@ const CreateProjectPage = () => {
     const [users, setUsers] = useState<UserSummary [] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const { user } = useAuth();
 
     useEffect(() => {
         setIsLoading(true);
@@ -38,6 +40,8 @@ const CreateProjectPage = () => {
             })
             .finally(() => setIsLoading(false));
     },[])
+
+    if (user === null) return <Navigate to="/" replace />;
 
     if (error) return <p>{error}</p>;
 
@@ -70,7 +74,7 @@ const CreateProjectPage = () => {
                     title="Create Project"
                     defaultValues={EMPTY_PROJECT}
                     users={users}
-                    creatorUuid={import.meta.env.VITE_DEV_USER_UUID}
+                    creatorUuid={user.uuid}
                     showStatus={false}
                     buttonLabel="Create"
                     buttonIcon={<SquarePlus size={16} />}

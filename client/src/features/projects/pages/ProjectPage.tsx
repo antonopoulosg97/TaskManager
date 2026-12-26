@@ -7,12 +7,15 @@ import type {PaginatedProjects} from "../schema.ts";
 import {useEffect, useState} from "react";
 import {getProjects} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 const ProjectsPage = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const page = Number(searchParams.get("page")) || 1;
     const sortBy = searchParams.get("sortBy") ?? "";
+    const { user } = useAuth();
+    const canCreateProject = user?.capabilities.includes("CREATE_PROJECT") ?? false;
 
     const [result, setResult] = useState<PaginatedProjects | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -31,7 +34,7 @@ const ProjectsPage = () => {
             .finally(() => setIsLoading(false));
     }, [page, sortBy]);
 
-    const isManager = true; //Προσωρινο
+
 
     const handleCreate = () => {
         navigate("/projects/new");
@@ -48,7 +51,7 @@ const ProjectsPage = () => {
                 <h2 className="text-2xl font-bold">Projects</h2>
                 <div className="flex items-center gap-3">
                     <SortDropDown sortBy={sortBy} />
-                    {isManager && (<Button label="Create Project" variant="primary" onClick={handleCreate} />) }
+                    {canCreateProject && (<Button label="Create Project" variant="primary" onClick={handleCreate} />) }
 
                 </div>
             </div>
