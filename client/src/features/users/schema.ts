@@ -65,11 +65,28 @@ export const updateProfileSchema = z.object({
     phoneNumber: z.string().nullable(),
 })
 
+export const ROLE_IDS :Record<string, number> = {
+    ADMIN: 1,
+    MANAGER: 2,
+    EMPLOYEE: 3
+}
+
+export const adminUserFormSchema = profileFormSchema.extend({
+    role: z.string(),
+})
+
+export const adminUpdateUserSchema = updateProfileSchema.extend({
+    roleId: z.number(),
+})
+
 export const updatePasswordSchema = z.object({
     oldPassword: z.string(),
     newPassword: z.string(),
 })
 
+
+export type AdminUserFormValues = z.infer<typeof adminUserFormSchema>;
+export type AdminUpdateUser = z.infer<typeof adminUpdateUserSchema>;
 export type UpdatePassword = z.infer<typeof updatePasswordSchema>;
 export type UpdateProfile = z.infer<typeof updateProfileSchema>;
 export type PaginatedUsers = z.infer<typeof paginatedUsersSchema>
