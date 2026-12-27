@@ -55,7 +55,7 @@ const ProjectForm = ({title, defaultValues, users, creatorUuid, showStatus, butt
                     <TextField
                         id="name"
                         label="Name"
-                        registration={register("name")}
+                        {...register("name")}
                         error={errors.name?.message}
                     />
 
@@ -74,7 +74,7 @@ const ProjectForm = ({title, defaultValues, users, creatorUuid, showStatus, butt
                         id="dueDate"
                         label="Due date"
                         type="date"
-                        registration={register("dueDate")}
+                        {...register("dueDate")}
                         error={errors.dueDate?.message}
                     />
 

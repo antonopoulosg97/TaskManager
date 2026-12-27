@@ -102,14 +102,14 @@ const MyProfilePage = () => {
                         <TextField
                             id="firstname"
                             label="Firstname"
-                            registration={register("firstname")}
+                            {...register("firstname")}
                             error={errors.firstname?.message}
                             addClass="w-68"
                         />
                         <TextField
                             id="lastname"
                             label="Lastname"
-                            registration={register("lastname")}
+                            {...register("lastname")}
                             error={errors.lastname?.message}
                             addClass="w-68"
                         />
@@ -117,7 +117,7 @@ const MyProfilePage = () => {
                             id="phone"
                             type="tel"
                             label="Mobile"
-                            registration={register("phoneNumber")}
+                            {...register("phoneNumber")}
                             error={errors.phoneNumber?.message}
                             addClass="w-68"
                         />

@@ -49,7 +49,7 @@ const LoginPage = () => {
                             label="Username"
                             autoComplete="username"
                             type="text"
-                            registration={register("username")}
+                            {...register("username")}
                             error={errors.username?.message}
                         />
                         <FormInput
@@ -57,7 +57,7 @@ const LoginPage = () => {
                             label="Password"
                             autoComplete="current-password"
                             type="password"
-                            registration={register("password")}
+                            {...register("password")}
                             error={errors.password?.message}
                         />
                         {errors.root && (

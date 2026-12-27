@@ -1,18 +1,15 @@
-import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import type { UseFormRegisterReturn } from "react-hook-form";
+import {type ComponentProps, useState} from "react";
 
-interface FormInputProps {
+
+interface FormInputProps extends ComponentProps<"input"> {
     id: string;
     label: string;
-    autoComplete: string;
-    type: string;
-    registration?: UseFormRegisterReturn;
     error?: string;
 }
 
 
-const FormInput = ({id, label, autoComplete, type, registration, error} : FormInputProps) => {
+const FormInput = ({id, label, type = "text", error, ...rest} : FormInputProps) => {
 
     const [showPassword, setShowPassword] = useState(false);
 
@@ -29,13 +26,9 @@ const FormInput = ({id, label, autoComplete, type, registration, error} : FormIn
                 <div className="relative">
                     <input
                         id={id}
+                        {...rest}
                         type={inputType}
-                        autoComplete={autoComplete}
                         placeholder=" "
-                        name={registration?.name}
-                        onChange={registration?.onChange}
-                        onBlur={registration?.onBlur}
-                        ref={registration?.ref}
                         aria-invalid={!!error}
                         className={`peer w-full border rounded px-3 pt-5 pb-1 focus:outline-none focus:ring-2 focus:ring-blue-400 ${isPassword ? "pr-10" : ""} ${error ? "border-red-500" : "border-gray-300"}`}
                     />

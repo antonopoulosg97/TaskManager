@@ -50,7 +50,7 @@ const ChangePasswordPage = () => {
                             label="Current Password"
                             autoComplete="current-password"
                             type="password"
-                            registration={register("oldPassword")}
+                            {...register("oldPassword")}
                             error={errors.oldPassword?.message}
                         />
                         <FormInput
@@ -58,7 +58,7 @@ const ChangePasswordPage = () => {
                             label="New Password"
                             autoComplete="new-password"
                             type="password"
-                            registration={register("newPassword")}
+                            {...register("newPassword")}
                             error={errors.newPassword?.message}
                         />
                         <FormInput
@@ -66,7 +66,7 @@ const ChangePasswordPage = () => {
                             label="Confirm New Password"
                             autoComplete="new-password"
                             type="password"
-                            registration={register("confirmPassword")}
+                            {...register("confirmPassword")}
                             error={errors.confirmPassword?.message}
                         />
                         {errors.root && (

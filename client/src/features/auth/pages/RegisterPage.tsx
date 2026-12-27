@@ -59,7 +59,7 @@ const RegisterPage = () => {
                             label="Username"
                             autoComplete="username"
                             type="text"
-                            registration={register("username")}
+                            {...register("username")}
                             error={errors.username?.message}
                         />
                         <FormInput
@@ -67,7 +67,7 @@ const RegisterPage = () => {
                             label="Firstname"
                             autoComplete="given-name"
                             type="text"
-                            registration={register("firstname")}
+                            {...register("firstname")}
                             error={errors.firstname?.message}
                         />
                         <FormInput
@@ -75,7 +75,7 @@ const RegisterPage = () => {
                             label="Lastname"
                             autoComplete="family-name"
                             type="text"
-                            registration={register("lastname")}
+                            {...register("lastname")}
                             error={errors.lastname?.message}
                         />
                         <FormInput
@@ -83,7 +83,7 @@ const RegisterPage = () => {
                             label="Telephone"
                             autoComplete="tel"
                             type="tel"
-                            registration={register("phoneNumber")}
+                            {...register("phoneNumber")}
                             error={errors.phoneNumber?.message}
                         />
                         <FormInput
@@ -91,7 +91,7 @@ const RegisterPage = () => {
                             label="Password"
                             autoComplete="new-password"
                             type="password"
-                            registration={register("password")}
+                            {...register("password")}
                             error={errors.password?.message}
                         />
                         <FormInput
@@ -99,7 +99,7 @@ const RegisterPage = () => {
                             label="Confirm Password"
                             autoComplete="new-password"
                             type="password"
-                            registration={register("confirmPassword")}
+                            {...register("confirmPassword")}
                             error={errors.confirmPassword?.message}
                         />
                         {errors.root && (

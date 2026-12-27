@@ -46,7 +46,7 @@ const TaskForm = ({title, defaultValues, projectMembers, showStatus, buttonLabel
                 <TextField
                     id="name"
                     label="Name"
-                    registration={register("name")}
+                    {...register("name")}
                     error={errors.name?.message}
                 />
 
@@ -95,7 +95,7 @@ const TaskForm = ({title, defaultValues, projectMembers, showStatus, buttonLabel
                     id="dueDate"
                     label="Due date"
                     type="date"
-                    registration={register("dueDate")}
+                    {...register("dueDate")}
                     error={errors.dueDate?.message}
                 />
 
