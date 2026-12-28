@@ -5,7 +5,7 @@ const ProtectedRoute = () => {
     const { user } = useAuth();
     const location = useLocation();
 
-    if (!user) return <Navigate to="/" replace state={{from: location.pathname + location.search}} />
+    if (!user) return <Navigate to="/" replace state={{from: location.pathname}} />
     return <Outlet />
 }
 export default ProtectedRoute;
