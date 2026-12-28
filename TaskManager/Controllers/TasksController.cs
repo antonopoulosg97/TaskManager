@@ -81,6 +81,7 @@ namespace TaskManager.Controllers
         /// <response code="401">If the request is not authenticated.</response>
         /// <response code="403">If the caller does not have MANAGE_TASKS, is neither the task's creator nor an admin, or a listed member is not a project member.</response>
         /// <response code="404">If the task or one of the member users does not exist.</response>
+        /// <response code="409">If a task with the same name already exists in the project.</response>
         [HttpPut("{uuid:guid}")]
         [Authorize(Policy = "MANAGE_TASKS")]
         [ProducesResponseType(typeof(TaskReadOnlyDTO), StatusCodes.Status200OK)]
@@ -88,6 +89,7 @@ namespace TaskManager.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<TaskReadOnlyDTO>> UpdateTask (Guid uuid,UpdateTaskDTO dto)
         {
             Guid callerUuid = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

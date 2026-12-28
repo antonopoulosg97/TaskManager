@@ -146,7 +146,8 @@ namespace TaskManager.Services
             if (!members.Any(m => m.Id == task.UserId))
                 members.Add(task.User);   // creator always stays a member
 
-
+            if (dto.Name is not null && task.Name != dto.Name && await _projectTaskRepository.NameExistsAsync(task.ProjectId, dto.Name))
+                throw new EntityAlreadyExistsException("Task", $"A task named {dto.Name} already exists in this project.");
             task.Name = dto.Name ?? task.Name;
             task.Description = dto.Description;
             task.Priority = dto.Priority ?? task.Priority;
