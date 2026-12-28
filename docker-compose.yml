@@ -37,5 +37,16 @@ services:
       postgres:
         condition: service_healthy
 
+  client:
+    build:
+      context: ./client                         # Χτίζει το image από το client/Dockerfile
+      args:
+        VITE_API_URL: "http://localhost:${APP_PORT}/api/v1"   # μπαίνει στον κώδικα την ώρα του build
+    container_name: taskmanager-client
+    ports:
+      - "5173:80"                               # host port 5173 (αυτό επιτρέπει το CORS), container port 80 (nginx)
+    depends_on:
+      - webapp
+
 volumes:
   pgdata:
