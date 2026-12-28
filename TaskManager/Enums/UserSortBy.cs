@@ -4,6 +4,7 @@
     {
         Lastname = 1,
         Role = 2,
-        CreatedAt = 3
+        CreatedAt = 3,
+        Username = 4
     }
 }

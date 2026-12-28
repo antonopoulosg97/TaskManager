@@ -10,6 +10,6 @@ namespace TaskManager.Repositories
         Task<IEnumerable<User>> GetByUuidsAsync(IEnumerable<Guid> uuids, CancellationToken ct = default);
         Task<IEnumerable<User>> GetByProjectAsync(Guid projectUuid, CancellationToken ct = default);  // project members
         Task<(IEnumerable<User> Items, int TotalCount)> GetPagedAsync(
-            int page, int pageSize, UserSortBy? sortBy, CancellationToken ct = default);
+            int page, int pageSize, UserSortBy? sortBy, bool descending, CancellationToken ct = default);
     }
 }

@@ -48,15 +48,16 @@ namespace TaskManager.Repositories
         }
 
         public async Task<(IEnumerable<User> Items, int TotalCount)> GetPagedAsync(
-    int page, int pageSize, UserSortBy? sortBy, CancellationToken ct = default)
+    int page, int pageSize, UserSortBy? sortBy, bool descending,  CancellationToken ct = default)
         {
             IQueryable<User> query = _dbSet.AsNoTracking().Include(u => u.Role);
 
             IOrderedQueryable<User> ordered = sortBy switch
             {
-                UserSortBy.Role => query.OrderBy(u => u.RoleId),
-                UserSortBy.CreatedAt => query.OrderByDescending(u => u.CreatedAt),
-                _ => query.OrderBy(u => u.Lastname)        
+                UserSortBy.Role => descending ?  query.OrderByDescending(u => u.RoleId) : query.OrderBy(u => u.RoleId),
+                UserSortBy.CreatedAt => descending ? query.OrderByDescending(u => u.CreatedAt) : query.OrderBy(u => u.CreatedAt),
+                UserSortBy.Username => descending ? query.OrderByDescending (u => u.Username) : query.OrderBy(u => u.Username),
+                _ => descending ? query.OrderByDescending(u => u.Lastname) : query.OrderBy(u => u.Lastname)        
             };
 
             return await PaginateAsync(ordered.ThenBy(u => u.Id), page, pageSize, ct);

@@ -47,7 +47,8 @@ namespace TaskManager.Controllers
         /// </summary>
         /// <param name="pageNumber">The page number (1-based). Default is 1.</param>
         /// <param name="pageSize">The number of users per page. Default is 10.</param>
-        /// <param name="sortBy">Optional sort field: Lastname, Role or CreatedAt.</param>
+        /// <param name="sortBy">Optional sort field: Lastname, Role, CreatedAt or Username. Default is Lastname.</param>
+        /// <param name="descending">True to sort in descending order. Default is false.</param>
         /// <param name="ct">Cancelled when the client aborts the request.</param>
         /// <returns>A page of users with pagination info.</returns>
         /// <response code="200">Returns the requested page of users.</response>
@@ -62,9 +63,10 @@ namespace TaskManager.Controllers
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 10,
             [FromQuery] UserSortBy? sortBy = null,
+            [FromQuery] bool descending = false,
             CancellationToken ct = default)
         {
-            var result = await _userService.GetAllAsync(pageNumber, pageSize, sortBy, ct);
+            var result = await _userService.GetAllAsync(pageNumber, pageSize, sortBy, descending, ct);
             return Ok(result);
         }
 
