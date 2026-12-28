@@ -12,7 +12,7 @@ const Header = () => {
     const navigate = useNavigate();
     const initial = user?.username[0].toUpperCase();
 
-
+    const canViewUsers = user?.capabilities.includes("VIEW_USERS") ?? false;
 
     const toggleOpen = () => {
         setIsOpen(prev => !prev);
@@ -38,6 +38,7 @@ const Header = () => {
         setIsOpen(false);
         navigate("/");
     }
+
 
 
     return (
@@ -68,6 +69,9 @@ const Header = () => {
                        {isOpen && (
                        <div className="absolute right-0 top-full mt-2 w-20 bg-white text-gray-800 shadow-md rounded-md">
                            <Link to="/profile" className="block text-center py-2 hover:bg-gray-100">Profile</Link>
+                           {canViewUsers && (
+                               <Link to="/users" className="block text-center py-2 hover:bg-gray-100">Users</Link>
+                           )}
                            <button className="block w-full text-center py-2 hover:bg-gray-100" onClick={handleLogout}>Logout</button>
                        </div>
                        )}
