@@ -14,6 +14,7 @@ interface ProjectFormProps {
     defaultValues: ProjectFormValues;
     users: UserSummary[];
     creatorUuid: string;
+    saveError: string | null;
     showStatus: boolean;
     buttonLabel: string;
     buttonIcon: ReactNode;
@@ -22,7 +23,7 @@ interface ProjectFormProps {
 }
 
 
-const ProjectForm = ({title, defaultValues, users, creatorUuid, showStatus, buttonLabel, buttonIcon, onSubmit, onCancel}: ProjectFormProps) => {
+const ProjectForm = ({title, defaultValues, users, creatorUuid, saveError, showStatus, buttonLabel, buttonIcon, onSubmit, onCancel}: ProjectFormProps) => {
 
     const [search, setSearch] = useState("");
 
@@ -131,6 +132,9 @@ const ProjectForm = ({title, defaultValues, users, creatorUuid, showStatus, butt
                             })}
                         </div>
                     </div>
+                    {saveError && (
+                        <p className="text-sm text-red-600 text-center">{saveError}</p>
+                    )}
                     <div className="flex justify-center gap-4 ">
                         <Button label={buttonLabel} type="submit" variant="join" icon={buttonIcon} />
                         <Button label="Cancel" onClick={onCancel} type="button" variant="delete" icon={<X size={16} />} />

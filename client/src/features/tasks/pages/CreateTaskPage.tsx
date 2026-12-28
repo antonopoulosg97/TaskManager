@@ -28,6 +28,7 @@ const CreateTaskPage = () => {
     const [notFound,setNotFound] = useState(false);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
 
     useEffect(() => {
         if(!uuid) return;
@@ -64,10 +65,11 @@ const CreateTaskPage = () => {
             dueDate: data.dueDate !== "" ? data.dueDate : null,
             membersUuids: data.membersUuids,
         }
+        setSaveError(null);
         createTask(body)
             .then((task) => navigate(`/tasks/${task.uuid}`))
             .catch((e) => {
-                setError(e instanceof Error ? e.message : "Something went wrong");
+                setSaveError(e instanceof Error ? e.message : "Something went wrong");
             })
     };
 
@@ -81,6 +83,7 @@ const CreateTaskPage = () => {
                 title={`Create Task in ${project.name}`}
                 defaultValues={EMPTY_TASK}
                 projectMembers={project.members}
+                saveError={saveError}
                 buttonLabel={"Create"}
                 buttonIcon={<SquarePlus size={16} />}
                 showStatus={false}

@@ -26,6 +26,7 @@ const CreateProjectPage = () => {
     const navigate = useNavigate();
     const [users, setUsers] = useState<UserSummary [] | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const { user } = useAuth();
 
@@ -56,10 +57,11 @@ const CreateProjectPage = () => {
             dueDate: data.dueDate !== "" ? data.dueDate : null,
             membersUuids: data.membersUuids
         }
+        setSaveError(null);
         createProject(body)
             .then((project) => navigate(`/projects/${project.uuid}`))
             .catch((e) => {
-                setError(e instanceof Error ? e.message : "Something went wrong");
+                setSaveError(e instanceof Error ? e.message : "Something went wrong");
             })
 
     };
@@ -76,6 +78,7 @@ const CreateProjectPage = () => {
                     defaultValues={EMPTY_PROJECT}
                     users={users}
                     creatorUuid={user.uuid}
+                    saveError={saveError}
                     showStatus={false}
                     buttonLabel="Create"
                     buttonIcon={<SquarePlus size={16} />}

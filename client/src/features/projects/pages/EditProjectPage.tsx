@@ -14,15 +14,15 @@ import PageError from "../../../components/ui/PageError.tsx";
 const EditProjectPage = () => {
 
 
-
     const navigate = useNavigate();
     const {uuid} = useParams();
 
     const [project, setProject] = useState<ProjectDetails | null>(null);
     const [users, setUsers] = useState<UserSummary[] | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [notFound, setNotFound ] = useState<boolean>(false);
+    const [notFound, setNotFound] = useState<boolean>(false);
 
     useEffect(() => {
         if (!uuid) return;
@@ -42,11 +42,11 @@ const EditProjectPage = () => {
             .finally(() => setIsLoading(false));
     }, [uuid]);
 
-    if (notFound) return <PageNotFound />;
+    if (notFound) return <PageNotFound/>;
 
     if (error) return <PageError message={error}/>;
 
-    if (isLoading || project === null || users === null) return <Loading />;
+    if (isLoading || project === null || users === null) return <Loading/>;
 
     const isCreatorMember = project.members.some((member) => member.uuid === project.createdBy.uuid);
 
@@ -54,7 +54,7 @@ const EditProjectPage = () => {
         ? users
         : users.filter((user) => user.uuid !== project.createdBy.uuid);
 
-    const projectValues : ProjectFormValues = {
+    const projectValues: ProjectFormValues = {
         name: project.name,
         description: project.description ?? "",
         status: project.status,
@@ -68,8 +68,8 @@ const EditProjectPage = () => {
         navigate(`/projects/${uuid}`);
     }
     const handleSubmit = (data: ProjectFormValues) => {
-        const body : UpdateProject = {
-            name:data.name,
+        const body: UpdateProject = {
+            name: data.name,
             description: data.description !== "" ? data.description : null,
             membersUuids: isCreatorMember
                 ? [...data.membersUuids, project.createdBy.uuid]
@@ -77,13 +77,13 @@ const EditProjectPage = () => {
             dueDate: data.dueDate !== "" ? data.dueDate : null,
             status: data.status,
         }
-        updateProject(project.uuid,body)
+        setSaveError(null);
+        updateProject(project.uuid, body)
             .then(() => navigate(`/projects/${uuid}`))
-        .catch((e) => {
-            setError(e instanceof Error ? e.message : "Something went wrong");
-        })
+            .catch((e) => {
+                setSaveError(e instanceof Error ? e.message : "Something went wrong");
+            })
     };
-
 
 
     return (
@@ -94,9 +94,10 @@ const EditProjectPage = () => {
                     defaultValues={projectValues}
                     users={availableUsers}
                     creatorUuid={project.createdBy.uuid}
+                    saveError={saveError}
                     showStatus={true}
                     buttonLabel="Save"
-                    buttonIcon={<SavePen size={16} />}
+                    buttonIcon={<SavePen size={16}/>}
                     onCancel={handleCancel}
                     onSubmit={handleSubmit}
                 />

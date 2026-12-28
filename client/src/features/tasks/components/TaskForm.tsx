@@ -12,6 +12,7 @@ interface TaskFormProps {
     title: string;
     defaultValues: TaskFormValues;
     projectMembers: UserSummary[];
+    saveError: string | null;
     showStatus: boolean;
     buttonLabel: string;
     buttonIcon: ReactNode;
@@ -19,7 +20,7 @@ interface TaskFormProps {
     onCancel: () => void;
 }
 
-const TaskForm = ({title, defaultValues, projectMembers, showStatus, buttonLabel, buttonIcon, onSubmit, onCancel}: TaskFormProps) => {
+const TaskForm = ({title, defaultValues, projectMembers, saveError, showStatus, buttonLabel, buttonIcon, onSubmit, onCancel}: TaskFormProps) => {
 
     const {
         register,
@@ -119,6 +120,9 @@ const TaskForm = ({title, defaultValues, projectMembers, showStatus, buttonLabel
                     )}
                 </div>
 
+                {saveError && (
+                    <p className="text-sm text-red-600 text-center">{saveError}</p>
+                )}
                 <div className="flex justify-center gap-4">
                     <Button label={buttonLabel} variant="join" type="submit" icon={buttonIcon} />
                     <Button label="Cancel" onClick={onCancel} variant="delete" type="button" icon={<X size={16} />} />

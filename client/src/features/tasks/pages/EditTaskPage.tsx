@@ -19,6 +19,7 @@ const EditTaskPage = () => {
     const [notFound,setNotFound] = useState(false);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
 
     useEffect(() => {
         if(!uuid) return;
@@ -68,10 +69,11 @@ const EditTaskPage = () => {
             dueDate: data.dueDate !== "" ? data.dueDate : null,
             status: data.status,
         }
+        setSaveError(null);
         updateTask(task.uuid,body)
             .then((task) => navigate(`/tasks/${task.uuid}`))
             .catch((e) =>{
-                setError(e instanceof Error ? e.message : "Something went wrong");
+                setSaveError(e instanceof Error ? e.message : "Something went wrong");
             })
     };
 
@@ -86,6 +88,7 @@ const EditTaskPage = () => {
                     title={`Edit ${task.name}`}
                     defaultValues={taskValues}
                     projectMembers={project.members}
+                    saveError={saveError}
                     showStatus={true}
                     buttonLabel={"Save"}
                     buttonIcon={<SavePen size={16} />}
