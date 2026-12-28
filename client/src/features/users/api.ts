@@ -8,8 +8,8 @@ import {
 } from "./schema.ts";
 import {apiFetch} from "../../api/client.ts";
 // GET
-export async function getUsers(page: number = 1, pageSize: number = 10): Promise<PaginatedUsers> {
-    const data = await apiFetch(`/users?pageNumber=${page}&pageSize=${pageSize}`);
+export async function getUsers(page: number = 1, pageSize: number = 10, sortBy: string = "Lastname", descending: boolean = false): Promise<PaginatedUsers> {
+    const data = await apiFetch(`/users?pageNumber=${page}&pageSize=${pageSize}&sortBy=${sortBy}&descending=${descending}`);
     return paginatedUsersSchema.parse(data)
 }
 

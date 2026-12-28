@@ -10,9 +10,11 @@ import {formatDate} from "../../../utils/formatDate.ts";
 import PageError from "../../../components/ui/PageError.tsx";
 
 const UsersPage = () => {
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
     const page = Number(searchParams.get("page")) || 1;
+    const sortBy = searchParams.get("sortBy") ?? "Lastname";
+    const descending = searchParams.get("descending") === "true";
     const {user : currentUser} = useAuth();
     const canViewUsers = currentUser?.capabilities.includes("VIEW_USERS") ?? false;
 
@@ -23,7 +25,7 @@ const UsersPage = () => {
     useEffect(() => {
         if (!canViewUsers) return;
         setIsLoading(true);
-        getUsers(page)
+        getUsers(page, 10, sortBy, descending)
             .then((data) => {
                 setResult(data)
                 setError(null)
@@ -32,7 +34,7 @@ const UsersPage = () => {
                 setError(e instanceof Error ? e.message : "Something went wrong");
             })
             .finally(() => setIsLoading(false));
-    },[page]);
+    },[page, sortBy, descending]);
 
     if (!canViewUsers) return <Navigate to="/projects" replace />;
 
@@ -40,6 +42,17 @@ const UsersPage = () => {
 
     if (isLoading || result === null) return <Loading />;
 
+    const handleSort = (column : string) =>{
+        const params = new URLSearchParams(searchParams);
+        params.set("sortBy", column);
+        params.set("descending", String(column === sortBy && !descending));
+        params.delete("page");
+        setSearchParams(params);
+    }
+    const arrow = (column: string) => {
+        if (column !== sortBy) return "";
+        return descending ? " ▼" : " ▲";
+    }
 
     return (
         <>
@@ -50,18 +63,18 @@ const UsersPage = () => {
                     <table className="w-full text-center whitespace-nowrap">
                         <thead>
                         <tr className="border-b border-gray-300 text-sm text-gray-600">
-                            <th className="py-2 px-8">Name</th>
-                            <th className="py-2 px-8">Username</th>
+                            <th className="py-2 px-8 cursor-pointer" onClick={() => handleSort("Lastname")}>Name{arrow("Lastname")}</th>
+                            <th className="py-2 px-8 cursor-pointer" onClick={() => handleSort("Username")}>Username{arrow("Username")}</th>
                             <th className="py-2 px-8">Telephone</th>
-                            <th className="py-2 px-8">Role</th>
-                            <th className="py-2 px-8">Created At</th>
+                            <th className="py-2 px-8 cursor-pointer" onClick={() => handleSort("Role")}>Role{arrow("Role")}</th>
+                            <th className="py-2 px-8 cursor-pointer" onClick={() => handleSort("CreatedAt")}>Created At{arrow("CreatedAt")}</th>
                         </tr>
                         </thead>
                         <tbody>
                         {result.data.map(user => (
                             <tr key={user.uuid} className={`border-b border-gray-200 ${result.data.length === result.pageSize ? "last:border-b-0" : ""} cursor-pointer hover:bg-gray-100`}
                                 onClick={() => navigate(`/users/${user.uuid}`)}>
-                                <td className="py-3 px-8">{user.firstname} {user.lastname}</td>
+                                <td className="py-3 px-8">{user.lastname} {user.firstname}</td>
                                 <td className="py-3 px-8">{user.username}</td>
                                 <td className="py-3 px-8">{user.phoneNumber}</td>
                                 <td className="py-3 px-8">{user.role}</td>
