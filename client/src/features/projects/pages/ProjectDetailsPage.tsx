@@ -13,6 +13,7 @@ import {deleteProject, getProjectDetails, joinProject, leaveProject} from "../ap
 import Loading from "../../../components/ui/Loading.tsx";
 import {ApiError} from "../../../api/client.ts";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
+import PageError from "../../../components/ui/PageError.tsx";
 
 
 
@@ -53,7 +54,7 @@ const ProjectDetailsPage = () => {
 
     if (notFound) return <PageNotFound />;
 
-    if (error) return <p>{error}</p>;
+    if (error) return <PageError message={error}/>;
 
     if (isLoading || project === null) return <Loading />;
 

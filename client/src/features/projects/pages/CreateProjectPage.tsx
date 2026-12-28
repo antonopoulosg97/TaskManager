@@ -8,6 +8,7 @@ import {getUsers} from "../../users/api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import {createProject} from "../api.ts";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
+import PageError from "../../../components/ui/PageError.tsx";
 
 
 const EMPTY_PROJECT: ProjectFormValues = {
@@ -43,7 +44,7 @@ const CreateProjectPage = () => {
 
     if (user === null) return <Navigate to="/" replace />;
 
-    if (error) return <p>{error}</p>;
+    if (error) return <PageError message={error}/>;
 
     if (isLoading || users === null) return <Loading />;
 

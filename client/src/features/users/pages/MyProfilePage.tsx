@@ -11,6 +11,7 @@ import {profileFormSchema, type ProfileFormValues, type UserReadOnly} from "../s
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 import {getUser, updateProfile} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
+import PageError from "../../../components/ui/PageError.tsx";
 
 
 const MyProfilePage = () => {
@@ -57,7 +58,7 @@ const MyProfilePage = () => {
             .finally(() => setIsLoading(false));
     },[currentUser, reset])
 
-    if (error) return <p>{error}</p>
+    if (error) return <PageError message={error}/>;
 
     if (isLoading || user === null) return <Loading />;
 

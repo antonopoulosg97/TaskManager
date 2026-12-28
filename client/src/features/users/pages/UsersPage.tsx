@@ -7,6 +7,7 @@ import {getUsers} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import Pagination from "../../../components/ui/Pagination.tsx";
 import {formatDate} from "../../../utils/formatDate.ts";
+import PageError from "../../../components/ui/PageError.tsx";
 
 const UsersPage = () => {
     const [searchParams] = useSearchParams();
@@ -35,7 +36,7 @@ const UsersPage = () => {
 
     if (!canViewUsers) return <Navigate to="/projects" replace />;
 
-    if (error) return <p>{error}</p>;
+    if (error) return <PageError message={error}/>;
 
     if (isLoading || result === null) return <Loading />;
 

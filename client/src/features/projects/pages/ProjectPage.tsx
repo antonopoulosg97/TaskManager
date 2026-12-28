@@ -8,6 +8,7 @@ import {useEffect, useState} from "react";
 import {getProjects} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
+import PageError from "../../../components/ui/PageError.tsx";
 
 const ProjectsPage = () => {
     const navigate = useNavigate();
@@ -49,7 +50,7 @@ const ProjectsPage = () => {
         setSearchParams(params);
     }
 
-    if (error) return <p>{error}</p>;
+    if (error) return <PageError message={error}/>;
 
 
     if (isLoading || result === null) return <Loading />

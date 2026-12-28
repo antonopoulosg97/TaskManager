@@ -14,6 +14,7 @@ import {formatDate} from "../../../utils/formatDate.ts";
 import Button from "../../../components/ui/Button.tsx";
 import {SavePen, SquarePen, Trash, X} from "lucide-react";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
+import PageError from "../../../components/ui/PageError.tsx";
 
 const UserProfilePage = () => {
 
@@ -70,7 +71,7 @@ const UserProfilePage = () => {
 
     if (notFound) return <PageNotFound />;
 
-    if (error) return <p>{error}</p>;
+    if (error) return <PageError message={error}/>;
 
     if (uuid === currentUser?.uuid ) return <Navigate to="/profile" replace />
 

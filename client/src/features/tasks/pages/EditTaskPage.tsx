@@ -9,6 +9,7 @@ import {getTask, updateTask} from "../api.ts";
 import {getProjectDetails} from "../../projects/api.ts";
 import {ApiError} from "../../../api/client.ts";
 import Loading from "../../../components/ui/Loading.tsx";
+import PageError from "../../../components/ui/PageError.tsx";
 
 const EditTaskPage = () => {
     const navigate = useNavigate();
@@ -43,7 +44,7 @@ const EditTaskPage = () => {
 
     if (notFound) return <PageNotFound/>
 
-    if (error) return <p>{error}</p>
+    if (error) return <PageError message={error}/>;
 
     if (isLoading || task === null || project === null) return <Loading/>
 
