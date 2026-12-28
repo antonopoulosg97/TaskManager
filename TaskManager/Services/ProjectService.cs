@@ -157,6 +157,8 @@ namespace TaskManager.Services
             Project project = await _projectRepository.GetDetailsAsync(uuid)
                 ?? throw new EntityNotFoundException("Project", $"Project with uuid {uuid} not found.");
 
+            if (project.Name != dto.Name && await _projectRepository.NameExistsAsync(dto.Name!))
+                throw new EntityAlreadyExistsException("Project", $"A project named {dto.Name} already exists.");
             project.Name = dto.Name!;
             project.Description = dto.Description;
             project.DueDate = dto.DueDate;
