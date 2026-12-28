@@ -22,8 +22,8 @@ export const profileFormSchema = z.object({
         .min(2, "Lastname must be between 2 and 40 characters.")
         .max(40, "Lastname must be between 2 and 40 characters."),
     phoneNumber: z.string().trim()
-        .refine((value) => value === "" || (value.length >= 10 && value.length <= 15),
-            "Phone number must be between 10 and 15 characters."),
+        .refine((value) => value === "" || /^\+?[0-9 ]{10,15}$/.test(value),
+            "Phone number must be 10 to 15 digits."),
 });
 
 export const passwordSchema = z.string()

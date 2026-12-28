@@ -26,6 +26,7 @@ namespace TaskManager.DTO
 
         
         [StringLength(15, MinimumLength = 10, ErrorMessage = "Phone number must be at least 10 characters and not exceed 15 characters")]
+        [RegularExpression(@"^\+?[0-9 ]+$", ErrorMessage = "Phone number must contain only digits, with an optional + at the start.")]
         public string? PhoneNumber { get; set; }
 
         
