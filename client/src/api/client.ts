@@ -27,7 +27,9 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
             "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {})
         }
-    })
+    }).catch(() => {
+        throw new Error("Connection failed. Please check your internet and try again.");
+    });
 
     if (!res.ok) {
         if (res.status === 401 && path !== "/auth/login") onUnauthorized?.();
