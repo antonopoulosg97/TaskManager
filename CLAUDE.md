@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Final project for Coding Factory. ASP.NET Core Web API (.NET 10, `net10.0`, controllers) for managing projects, tasks and users, with JWT authentication and capability-based permissions. Backed by PostgreSQL 18 (Docker) via EF Core (Npgsql).
+Final project for Coding Factory. ASP.NET Core Web API (.NET 10, `net10.0`, controllers) for managing projects, tasks and users, with JWT authentication and capability-based permissions. Backed by PostgreSQL 18 (Docker) via EF Core (Npgsql). The `client/` folder has the React frontend, connected to the API (no mock data).
 
 Solution `TaskManager.slnx` (new XML format) has two projects:
 - `TaskManager/` – the API.
@@ -27,20 +27,29 @@ dotnet test TaskManager.Tests                        # in-memory SQLite, no setu
 dotnet ef migrations add <Name> --project TaskManager
 dotnet ef database update --project TaskManager
 docker compose up -d postgres                        # PostgreSQL only, for local development (port from .env, 5433)
-docker compose up -d --build                         # deploy: API (Production, http://localhost:8081) + PostgreSQL
+docker compose up -d --build                         # deploy: frontend (http://localhost:5173) + API (Production, http://localhost:8081) + PostgreSQL
+
+# in client/
+npm install
+npm run dev                                          # http://localhost:5173, stop the `client` container first (same port)
+npm run build                                        # tsc -b (type check) + vite build
+npm run lint                                         # Oxlint
 ```
 
 - PostgreSQL tests + PDF report (`TaskManager.Tests/TestReport.pdf`): `powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgres`. It starts its own temporary container `taskmanager-test-db` on port 5434 and never touches `taskmanager-db`.
 - In Development, or when `Swagger:Enabled` is true (set in the Docker deploy): OpenAPI at `/openapi/v1.json`, Swagger UI at `/swagger` (Bearer scheme, paste only the token).
 - `TaskManager/TaskManager.http` holds ad-hoc HTTP requests.
-- `postman/`: collection (24 requests in folders Auth, Users, Projects, Tasks, Cleanup, against the Docker deploy) and environment `TaskManager Docker`. The user runs it by hand, copying tokens and UUIDs into variables: no `pm.*` scripts, by the user's choice. Requests 8–9 use `{{employeeToken}}`, "Request without token" uses No Auth, the rest inherit `{{token}}`. Postman exports no variable values, so the committed environment file has only the non-secret values filled in by hand (`baseUrl`, `employeeUsername`, `employeePassword`); never commit admin passwords or tokens there.
+- `postman/`: collection (27 requests in folders Auth, Users, Projects, Tasks, Cleanup, against the Docker deploy) and environment `TaskManager Docker`. The user runs it by hand, copying tokens and UUIDs into variables: no `pm.*` scripts, by the user's choice. The requests marked "(as employee)" use `{{employeeToken}}`, "Request without token" uses No Auth, the rest inherit `{{token}}`. Postman exports no variable values, so the committed environment file has only the non-secret values filled in by hand (`baseUrl`, `employeeUsername`, `employeePassword`); never commit admin passwords or tokens there.
 
 ## Configuration and secrets
 
 - Secrets live in .NET user secrets, never in committed files: `ConnectionStrings:DefaultConnection`, `Jwt:Secret` (startup throws if missing), `Admin:Username`, `Admin:Password`.
 - `appsettings.json`: `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpiresInMinutes` (60).
 - `.env` is only for docker-compose. Local development uses only its `DB_*` values; the `webapp` service gets everything from it (`Jwt__Secret`, `Admin__*`, connection string with `Host=${DB_HOST}` = `postgres`, `ASPNETCORE_ENVIRONMENT` = Production).
-- Docker deploy: multi-stage `Dockerfile` in the root (SDK publish → aspnet runtime, listens on 8080, mapped to `APP_PORT` 8081, HTTP only). `.dockerignore` keeps out bin/obj, `.env` and the tests.
+- Docker deploy: multi-stage `Dockerfile` in the root (SDK publish → aspnet runtime, listens on 8080, mapped to `APP_PORT` 8081, HTTP only). `.dockerignore` keeps out bin/obj, `.env`, the tests and `client/`.
+- Frontend in Docker: multi-stage `client/Dockerfile` (Node build → nginx on port 80, mapped to 5173). `client/nginx.conf` sends unknown paths to `index.html` for React Router. `VITE_API_URL` is a build argument set in `docker-compose.yml`, so changing it needs a new build.
+- Frontend with `npm run dev`: `VITE_API_URL` comes from `client/.env.local` (gitignored): `https://localhost:7000/api/v1` for the local API or `http://localhost:8081/api/v1` for the Docker one.
+- The local API and the Docker API use the same database, the `taskmanager-db` container. `docker compose down -v` deletes its data.
 - Settings only the container sets: `Database:MigrateOnStartup` (runs `MigrateAsync` before the seeder; must stay off for the tests, whose SQLite DB comes from `EnsureCreated`) and `Swagger:Enabled`.
 - CORS policy `Frontend` allows `Cors:Origin`, default `http://localhost:5173`.
 - Never show values from `.env` or user secrets in the chat.
@@ -55,10 +64,25 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 - `Models/` – `User`, `Project`, `ProjectTask` inherit `BaseEntity` (`Uuid`, `CreatedAt`, `UpdatedAt`, `IsDeleted`, `DeletedAt`, `SoftDelete()`). Each has an `int Id` (PK, internal) and a `Guid Uuid` (public identifier, unique index). `Role` and `Capability` are lookup entities without `BaseEntity`.
 - `Data/TaskManagerContext.cs` – Fluent API with explicitly named constraints (`FK_<Table>_<Ref>_<Col>`, `IX_...`, `UQ_...`) and a global query filter `!IsDeleted` on the three `BaseEntity` types. `Data/DbSeeder.cs` creates the first admin from `Admin:*` on startup.
 - `DTO/` – suffix `DTO` (`Create...`, `Update...`, `...ReadOnlyDTO`, `...SummaryDTO`, `...DetailsDTO`). Mapping with AutoMapper in `Configuration/MapperConfig.cs`.
-- `Core/PaginatedResult<T>` – paging wrapper. List endpoints take `pageNumber`, `pageSize`, `sortBy` (`Enums/ProjectSortBy`, `Enums/UserSortBy`).
+- `Core/PaginatedResult<T>` – paging wrapper. List endpoints take `pageNumber`, `pageSize`, `sortBy` (`Enums/ProjectSortBy`, `Enums/UserSortBy`). `GET /users` also takes `descending`.
 - `Enums/` – explicitly numbered from 1. `JsonStringEnumConverter` is registered globally.
 - `Security/` – `EncryptionUtil` (BCrypt) and `TokenService` (JWT with `sub` = Uuid, `unique_name`, `role`, and one `capability` claim per capability; ASP.NET Core maps the first three back to `ClaimTypes` when it reads the token).
 - `Exceptions/` + `Handlers/GlobalExceptionHandler.cs` – `AppException` (with `Code`) subclasses map to ProblemDetails: `EntityNotFound` 404, `EntityAlreadyExists` 409, `InvalidArgument` 400, `EntityNotAuthorized` 401, `EntityForbidden` 403, anything else 500.
+
+## Frontend (`client/`)
+
+React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook Form + Zod, lucide-react.
+
+- Organised by feature in `src/features/` (`auth`, `projects`, `tasks`, `users`), each with `pages/`, `components/`, `api.ts` and `schema.ts`; hooks go in a `hooks/` folder of the feature. Shared code: `components/ui`, `components/layout`, `schemas/common.ts`, `utils/`.
+- API calls have three levels: `src/api/client.ts` (`apiFetch`: base URL, token, `ApiError` with `status`, message when the server cannot be reached) → `features/*/api.ts` (one function per endpoint, responses validated with Zod `parse`) → pages.
+- Pages load data in a `useEffect` with `.then/.catch/.finally` and the states `data | null`, `isLoading`, `error` and, when a uuid comes from the URL, `notFound`. Early returns: `PageNotFound`, `PageError`, `Loading`.
+- Loading errors replace the page (`PageError`). Save errors are shown inside the form, which stays open (`saveError`, or `errors.root` of React Hook Form).
+- Forms: a form schema holds the validation rules, a separate request schema holds the shape sent to the API. An empty optional field is `""` in the form and `null` in the request. Nothing is sent when the form has no changes (`isDirty`).
+- `TextField` and `FormInput` accept the props of a normal input: `{...register("name")}`.
+- Auth: token in `localStorage` (`api/token.ts`), decoded into `AuthContext` (`useAuth`). `ProtectedRoute` guards the routes and returns the user to the same page after login. A 401 signs the user out.
+- Buttons and pages depend on capabilities, e.g. `user.capabilities.includes("MANAGE_USERS")`, not on the role name.
+- Page, sorting and filters are kept in the URL (`useSearchParams`).
+- `ROLE_IDS` in `features/users/schema.ts` must match the role ids seeded in `TaskManagerContext`.
 
 ## Permissions
 
@@ -72,7 +96,8 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 
 - `User` → one `Role`.
 - `Project` and `ProjectTask` each have a creator (`UserId`/`User`) and a many-to-many `Users` collection (members). `User` exposes both sides as `Projects`/`CreatedProjects` and `Tasks`/`CreatedTasks`, so every such relationship must be mapped explicitly in `OnModelCreating`.
-- Project names are unique; task names are unique within a project.
+- Project names are unique, on create and on update (409); task names are unique within a project.
+- Phone numbers are optional: 10–15 characters, only digits with an optional `+` at the start. The rule is in `SignUpDTO`, `UpdateUserDTO` and `profileFormSchema` of the client; keep them the same.
 - Deleting a project soft-deletes its tasks.
 
 ## Tests
