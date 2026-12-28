@@ -24,14 +24,40 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/auth/register/user",
+              "raw": "{{baseUrl}}/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "auth",
-                "register",
-                "user"
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register with invalid phone",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"phonetest\",\r\n  \"password\": \"{{employeePassword}}\",\r\n  \"firstname\": \"Postman\",\r\n  \"lastname\": \"Employee\",\r\n  \"phoneNumber\": \"stringstring\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
               ]
             }
           },
@@ -381,6 +407,70 @@
                 {
                   "key": "sortBy",
                   "value": "CreatedAt"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all projects (as employee)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects?pageNumber=1&pageSize=5&sortBy=CreatedAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "CreatedAt"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get my projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects?myProjects=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "myProjects",
+                  "value": "true"
                 }
               ]
             }
