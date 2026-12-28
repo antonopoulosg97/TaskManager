@@ -14,6 +14,7 @@ import CreateProjectPage from "./features/projects/pages/CreateProjectPage.tsx";
 import EditProjectPage from "./features/projects/pages/EditProjectPage.tsx";
 import UserProfilePage from "./features/users/pages/UserProfilePage.tsx";
 import ProtectedRoute from "./features/auth/components/ProtectedRoute.tsx";
+import UsersPage from "./features/users/pages/UsersPage.tsx";
 
 
 
@@ -45,7 +46,12 @@ function App() {
                         <Route path="password" element={<ChangePasswordPage />} />
                     </Route>
 
-                    <Route path="users/:uuid" element={<UserProfilePage />} />
+                    <Route path="users">
+                        <Route index element={<UsersPage />} />
+                        <Route path=":uuid" element={<UserProfilePage />} />
+                    </Route>
+
+
                 </Route>
                 <Route path="*" element={<PageNotFound />} />
             </Routes>

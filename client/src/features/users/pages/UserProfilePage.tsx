@@ -106,7 +106,7 @@ const UserProfilePage = () => {
 
     const handleConfirmDelete = () => {
         deleteUser(user.uuid)
-            .then(() => navigate("/projects")) //TODO change to /users
+            .then(() => navigate("/users"))
             .catch((e) => {
                 setIsDeleteOpen(false);
                 setFormError("root", {message: e instanceof Error ? e.message : "Something went wrong"});
@@ -154,7 +154,7 @@ const UserProfilePage = () => {
                         <select
                             id="role"
                             {...register("role")}
-                            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:bg-gray-100 disabled:text-gray-500"
+                            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:bg-gray-100 disabled:text-gray-500 disabled:appearance-none"
                         >
                             {Object.keys(ROLE_IDS).map((role) => (
                                 <option key={role} value={role}>{role}</option>
