@@ -14,22 +14,29 @@ const AuthProvider = ({children} : AuthProviderProps) => {
         const token = getToken();
         return token ? getUserFromToken(token) : null;
     });
+    const [hasLoggedOut, setHasLoggedOut] = useState<boolean>(false);
 
     const signIn = (token: string) => {
         saveToken(token);
         setUser(getUserFromToken(token));
+        setHasLoggedOut(false);
     }
-    const signOut = () => {
+    const clearSession  = () => {
         removeToken();
         setUser(null);
     }
+
+    const logout = () => {
+        clearSession ();
+        setHasLoggedOut(true);
+    }
     useEffect(() => {
-        setOnUnauthorized(signOut);
+        setOnUnauthorized(clearSession );
         return () => setOnUnauthorized(null);
     }, []);
 
     return (
-        <AuthContext value={{user, signIn, signOut}}>
+        <AuthContext value={{user, hasLoggedOut, signIn, logout}}>
             {children}
         </AuthContext>
     )

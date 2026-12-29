@@ -8,7 +8,7 @@ const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
 
     const menuRef = useRef<HTMLElement>(null);
-    const { user, signOut } = useAuth();
+    const { user, logout } = useAuth();
     const navigate = useNavigate();
     const initial = user?.username[0].toUpperCase();
 
@@ -34,7 +34,7 @@ const Header = () => {
     }, [isOpen]);
 
     const handleLogout = () => {
-        signOut();
+        logout();
         setIsOpen(false);
         navigate("/");
     }
