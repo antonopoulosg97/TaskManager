@@ -6,7 +6,9 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {taskFormSchema, type TaskFormValues} from "../schema.ts";
 import type {UserSummary} from "../../users/schema.ts";
-import type {ReactNode} from "react";
+import {type ReactNode, useState} from "react";
+import SearchBar from "../../../components/ui/SearchBar.tsx";
+import {matchesName} from "../../../utils/matchesName.ts";
 
 interface TaskFormProps {
     title: string;
@@ -21,7 +23,7 @@ interface TaskFormProps {
 }
 
 const TaskForm = ({title, defaultValues, projectMembers, saveError, showStatus, buttonLabel, buttonIcon, onSubmit, onCancel}: TaskFormProps) => {
-
+    const [search, setSearch] = useState("");
     const {
         register,
         handleSubmit,
@@ -106,8 +108,12 @@ const TaskForm = ({title, defaultValues, projectMembers, saveError, showStatus, 
                         <p className="text-gray-400 italic">This project has no members</p>
                     ) : (
                         <div className="border border-gray-300 rounded px-3 py-2 max-h-48 overflow-y-auto space-y-1">
+                            <SearchBar id="member-search" value={search} onChange={setSearch} placeholder="Search by name" />
                             {projectMembers.map((member) => (
-                                <label key={member.uuid} className="flex items-center gap-2 cursor-pointer">
+                                <label
+                                    key={member.uuid}
+                                    className={`flex items-center gap-2 cursor-pointer ${matchesName(member.firstname, member.lastname, search) ? "" : "hidden"}`}
+                                >
                                     <input
                                         type="checkbox"
                                         value={member.uuid}

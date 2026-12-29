@@ -6,7 +6,9 @@ import type {UserSummary} from "../../users/schema.ts";
 import {type ReactNode, useState} from "react";
 import {projectFormSchema, type ProjectFormValues} from "../schema.ts";
 import Button from "../../../components/ui/Button.tsx";
-import {Search, X} from "lucide-react";
+import { X} from "lucide-react";
+import SearchBar from "../../../components/ui/SearchBar.tsx";
+import {matchesName} from "../../../utils/matchesName.ts";
 
 
 interface ProjectFormProps {
@@ -99,22 +101,9 @@ const ProjectForm = ({title, defaultValues, users, creatorUuid, saveError, showS
                     <div className="flex flex-col gap-1">
                         <p className="text-sm text-gray-600">Users</p>
                         <div className="border border-gray-300 rounded px-3 py-2 max-h-48 overflow-y-auto space-y-1">
-                            <div className="bg-white relative ">
-                                <label htmlFor="user-search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer">
-                                    <Search size={16} />
-                                </label>
-                                <input
-                                    id="user-search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                                    type="text"
-                                    className="w-full border border-gray-300 rounded-full pl-9 pr-2 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                                />
-                            </div>
+                            <SearchBar id="user-search" value={search} onChange={setSearch} placeholder="Search by name" />
                             {sortedUsers.map((user) => {
-                                const fullName = `${user.firstname} ${user.lastname}`.toLowerCase();
-                                const isVisible = fullName.includes(search.toLowerCase());
+                                const isVisible = matchesName(user.firstname, user.lastname, search);
                                 return (
                                     <label key={user.uuid} className={`flex items-center gap-2 cursor-pointer ${isVisible ? "" : "hidden"}`}>
                                         {user.uuid === creatorUuid ? (
