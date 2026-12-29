@@ -223,8 +223,9 @@ The code is organised by feature:
 ```
 client/src/
 ├── api/            apiFetch, used by every request, and the token storage
-├── features/       auth, projects, tasks, users: the pages, components, API calls and schemas of each feature
+├── features/       auth, projects, tasks, users: the pages, components, hooks, API calls and schemas of each feature
 ├── components/     shared components: layout (Header, Footer) and ui (Button, Pagination, badges)
+├── hooks/          hooks shared between features (useClickOutside)
 ├── schemas/        Zod schemas shared between features
 ├── pages/          pages that belong to no feature (Not Found)
 └── utils/          helpers, such as date formatting

@@ -73,9 +73,10 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 
 React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook Form + Zod, lucide-react.
 
-- Organised by feature in `src/features/` (`auth`, `projects`, `tasks`, `users`), each with `pages/`, `components/`, `api.ts` and `schema.ts`; hooks go in a `hooks/` folder of the feature. Shared code: `components/ui`, `components/layout`, `schemas/common.ts`, `utils/`.
+- Organised by feature in `src/features/` (`auth`, `projects`, `tasks`, `users`), each with `pages/`, `components/`, `api.ts` and `schema.ts`; hooks go in a `hooks/` folder of the feature. Shared code: `components/ui`, `components/layout`, `hooks/` (`useClickOutside`), `schemas/common.ts`, `utils/`.
 - API calls have three levels: `src/api/client.ts` (`apiFetch`: base URL, token, `ApiError` with `status`, message when the server cannot be reached) → `features/*/api.ts` (one function per endpoint, responses validated with Zod `parse`) → pages.
-- Pages load data in a `useEffect` with `.then/.catch/.finally` and the states `data | null`, `isLoading`, `error` and, when a uuid comes from the URL, `notFound`. Early returns: `PageNotFound`, `PageError`, `Loading`.
+- Data is loaded in a `useEffect` with `.then/.catch/.finally` and the states `data | null`, `isLoading`, `error` and, when a uuid comes from the URL, `notFound`. Early returns of the page: `PageNotFound`, `PageError`, `Loading`.
+- The loading lives in the custom hooks `useProject`, `useProjects`, `useTask` and `useUsers`, which return these states. `MyProfilePage`, `UserProfilePage`, `CreateProjectPage`, `EditProjectPage` and `EditTaskPage` load inside the page, because they fill a form or load something only they need.
 - Loading errors replace the page (`PageError`). Save errors are shown inside the form, which stays open (`saveError`, or `errors.root` of React Hook Form).
 - Forms: a form schema holds the validation rules, a separate request schema holds the shape sent to the API. An empty optional field is `""` in the form and `null` in the request. Nothing is sent when the form has no changes (`isDirty`).
 - `TextField` and `FormInput` accept the props of a normal input: `{...register("name")}`.
