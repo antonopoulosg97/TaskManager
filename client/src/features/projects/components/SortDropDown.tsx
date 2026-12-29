@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import {  useRef, useState } from "react";
 import {Link, useSearchParams} from "react-router";
+import {useClickOutside} from "../../../hooks/useClickOutside.ts";
 
 const OPTIONS = [
     { value: "", label: "Status" },
@@ -27,20 +28,7 @@ const SortDropdown = ({ sortBy }: SortDropdownProps) => {
         return `?${params.toString()}`;
     };
 
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, [isOpen]);
+    useClickOutside(menuRef, isOpen, setIsOpen);
 
     return (
         <div ref={menuRef} className="relative">

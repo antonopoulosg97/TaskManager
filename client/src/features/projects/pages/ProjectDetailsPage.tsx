@@ -6,14 +6,13 @@ import TaskList from "../../tasks/components/TaskList.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
-import {useEffect, useState} from "react";
+import { useState} from "react";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
-import type {ProjectDetails} from "../schema.ts";
 import {deleteProject, getProjectDetails, joinProject, leaveProject} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
-import {ApiError} from "../../../api/client.ts";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useProject} from "../hooks/useProject.ts";
 
 
 
@@ -27,30 +26,10 @@ const ProjectDetailsPage = () => {
     const canDeleteProject = user?.capabilities.includes("DELETE_PROJECT") ?? false;
     const canManageTasks = user?.capabilities.includes("MANAGE_TASKS") ?? false;
 
-    const [project, setProject] = useState<ProjectDetails | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
-    const [notFound, setNotFound] = useState<boolean>(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isLeaveOpen, setIsLeaveOpen] = useState(false);
 
-    useEffect(() => {
-        if (!uuid) return;
-        setIsLoading(true);
-        getProjectDetails(uuid)
-            .then((data) => {
-                setProject(data);
-                setError(null);
-            })
-            .catch((e) => {
-                if (e instanceof ApiError && e.status === 404) {
-                    setNotFound(true);
-                } else {
-                    setError(e instanceof Error ? e.message : "Something went wrong");
-                }
-            })
-            .finally(() => setIsLoading(false));
-    }, [uuid]);
+    const {project, setProject, isLoading, error, setError, notFound} = useProject(uuid);
 
     if (notFound) return <PageNotFound />;
 

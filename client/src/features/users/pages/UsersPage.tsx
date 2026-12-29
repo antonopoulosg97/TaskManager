@@ -2,12 +2,11 @@ import Card from "../../../components/ui/Card.tsx";
 import { useNavigate, useSearchParams} from "react-router";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 import {useEffect, useState} from "react";
-import type {PaginatedUsers} from "../schema.ts";
-import {getUsers} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import Pagination from "../../../components/ui/Pagination.tsx";
 import {formatDate} from "../../../utils/formatDate.ts";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useUsers} from "../hooks/useUsers.ts";
 
 const UsersPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -20,23 +19,8 @@ const UsersPage = () => {
     const canViewUsers = currentUser?.capabilities.includes("VIEW_USERS") ?? false;
     const [searchText, setSearchText] = useState<string>(search);
 
-    const [result, setResult] = useState<PaginatedUsers | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    useEffect(() => {
-        if (!canViewUsers) return;
-        setIsLoading(true);
-        getUsers(page, 10, sortBy, descending,search)
-            .then((data) => {
-                setResult(data)
-                setError(null)
-            })
-            .catch((e) => {
-                setError(e instanceof Error ? e.message : "Something went wrong");
-            })
-            .finally(() => setIsLoading(false));
-    },[page, sortBy, descending, search]);
+    const {result, error, isLoading} = useUsers(page, sortBy, descending,search, canViewUsers);
 
     useEffect(() => {
         if (searchText === search) return;

@@ -3,14 +3,12 @@ import PageNotFound from "../../../pages/PageNotFound.tsx";
 import TaskForm from "../components/TaskForm.tsx";
 import {type CreateTask, type TaskFormValues} from "../schema.ts";
 import {SquarePlus} from "lucide-react";
-import {useEffect, useState} from "react";
+import { useState} from "react";
 import {createTask} from "../api.ts";
-import type { ProjectReadOnly} from "../../projects/schema.ts";
-import {getProjectDetails} from "../../projects/api.ts";
-import {ApiError} from "../../../api/client.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import PageError from "../../../components/ui/PageError.tsx";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
+import {useProject} from "../../projects/hooks/useProject.ts";
 
 const EMPTY_TASK: TaskFormValues = {
     name: "",
@@ -25,30 +23,11 @@ const CreateTaskPage = () => {
 
     const navigate = useNavigate();
     const { uuid } = useParams();
-    const [project,setProject] = useState<ProjectReadOnly | null>(null)
-    const [notFound,setNotFound] = useState(false);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
+
     const [saveError, setSaveError] = useState<string | null>(null);
     const {user: currentUser} = useAuth();
 
-    useEffect(() => {
-        if(!uuid) return;
-        setIsLoading(true);
-        getProjectDetails(uuid)
-            .then((data) => {
-                setProject(data);
-                setError(null);
-            })
-            .catch((e) => {
-                if (e instanceof ApiError && e.status === 404) {
-                    setNotFound(true);
-                } else {
-                    setError(e instanceof Error ? e.message : "Something went wrong");
-                }
-            })
-            .finally(() => setIsLoading(false));
-    },[uuid])
+    const {project, isLoading, error, notFound} = useProject(uuid);
 
     const canManageTasks = currentUser?.capabilities.includes("MANAGE_TASKS") ?? false;
 

@@ -1,6 +1,7 @@
-import {useEffect, useRef, useState} from "react";
+import { useRef, useState} from "react";
 import {Link, useNavigate} from "react-router";
 import {useAuth} from "../../features/auth/hooks/useAuth.ts";
+import {useClickOutside} from "../../hooks/useClickOutside.ts";
 
 
 const Header = () => {
@@ -18,20 +19,7 @@ const Header = () => {
         setIsOpen(prev => !prev);
     }
 
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, [isOpen]);
+    useClickOutside(menuRef, isOpen, setIsOpen);
 
     const handleLogout = () => {
         logout();

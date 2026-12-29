@@ -3,45 +3,24 @@ import PageNotFound from "../../../pages/PageNotFound.tsx";
 import Card from "../../../components/ui/Card.tsx";
 import DetailsSidebar from "../../../components/ui/DetailsSidebar.tsx";
 import DetailsActions from "../../../components/ui/DetailsActions.tsx";
-import {useEffect, useState} from "react";
+import { useState} from "react";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog.tsx";
-import type {TaskReadOnly} from "../schema.ts";
-import {deleteTask, getTask} from "../api.ts";
-import {ApiError} from "../../../api/client.ts";
+import {deleteTask} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useTask} from "../hooks/useTask.ts";
 
 const TaskDetailsPage = () => {
 
     const navigate = useNavigate();
     const { uuid } = useParams();
-    const [task, setTask] = useState<TaskReadOnly | null>(null)
-    const [isLoading, setIsLoading] = useState<boolean>(true)
-    const [error, setError] = useState<string | null>(null)
-    const [notFound, setNotFound] = useState<boolean>(false)
     const { user } = useAuth();
 
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
 
-    useEffect(() => {
-        if(!uuid) return;
-        setIsLoading(true);
-        getTask(uuid)
-            .then((data) => {
-                setTask(data);
-                setError(null);
-            })
-            .catch((e) => {
-                if (e instanceof ApiError && e.status === 404) {
-                    setNotFound(true);
-                } else {
-                    setError(e instanceof Error ? e.message : "Something went wrong");
-                }
-            })
-            .finally(() => setIsLoading(false))
-    },[uuid])
+    const {task, isLoading,error, setError, notFound} = useTask(uuid)
 
     if(notFound) return <PageNotFound />
 

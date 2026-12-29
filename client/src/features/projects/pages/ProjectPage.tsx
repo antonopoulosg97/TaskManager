@@ -3,12 +3,10 @@ import Button from "../../../components/ui/Button.tsx";
 import ProjectCard from "../components/ProjectCard.tsx";
 import Pagination from "../../../components/ui/Pagination.tsx";
 import SortDropDown from "../components/SortDropDown.tsx";
-import type {PaginatedProjects} from "../schema.ts";
-import {useEffect, useState} from "react";
-import {getProjects} from "../api.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useProjects} from "../hooks/useProjects.ts";
 
 const ProjectsPage = () => {
     const navigate = useNavigate();
@@ -20,23 +18,9 @@ const ProjectsPage = () => {
     const canCreateProject = user?.capabilities.includes("CREATE_PROJECT") ?? false;
     const canSeeAllProjects = user?.capabilities.includes("VIEW_PROJECTS") ?? false;
 
-    const [result, setResult] = useState<PaginatedProjects | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    useEffect(() => {
-        setIsLoading(true)
-        getProjects(page, sortBy, myProjects)
-            .then((data) => {
-                setResult(data);
-                setError(null);
-            })
-            .catch((e) => {
-                setError(e instanceof Error ? e.message : "Something went wrong");
-            })
-            .finally(() => setIsLoading(false));
-    }, [page, sortBy, myProjects]);
 
+    const {result, error, isLoading} = useProjects(page, sortBy, myProjects);
 
 
     const handleCreate = () => {
