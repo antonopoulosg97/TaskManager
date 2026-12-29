@@ -10,6 +10,7 @@ import {getProjectDetails} from "../../projects/api.ts";
 import {ApiError} from "../../../api/client.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 const EMPTY_TASK: TaskFormValues = {
     name: "",
@@ -29,6 +30,7 @@ const CreateTaskPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
+    const {user: currentUser} = useAuth();
 
     useEffect(() => {
         if(!uuid) return;
@@ -48,6 +50,9 @@ const CreateTaskPage = () => {
             .finally(() => setIsLoading(false));
     },[uuid])
 
+    const canManageTasks = currentUser?.capabilities.includes("MANAGE_TASKS") ?? false;
+
+    if (!canManageTasks) return <PageError message="You do not have permission to create tasks." />;
 
     if (notFound) return <PageNotFound />;
 

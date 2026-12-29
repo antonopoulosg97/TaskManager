@@ -10,6 +10,7 @@ import {getProjectDetails} from "../../projects/api.ts";
 import {ApiError} from "../../../api/client.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 const EditTaskPage = () => {
     const navigate = useNavigate();
@@ -20,6 +21,8 @@ const EditTaskPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
+
+    const {user: currentUser} = useAuth();
 
     useEffect(() => {
         if(!uuid) return;
@@ -48,6 +51,12 @@ const EditTaskPage = () => {
     if (error) return <PageError message={error}/>;
 
     if (isLoading || task === null || project === null) return <Loading/>
+
+    const isAdmin = currentUser?.capabilities.includes("MANAGE_USERS") ?? false;
+    const canManageTasks = currentUser?.capabilities.includes("MANAGE_TASKS") ?? false;
+    const canEdit = canManageTasks && (task.createdBy.uuid === currentUser?.uuid || isAdmin);
+
+    if (!canEdit) return <PageError message="You do not have permission to edit this task." />;
 
 
     const taskValues : TaskFormValues = {

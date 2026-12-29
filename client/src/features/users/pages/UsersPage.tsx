@@ -1,5 +1,5 @@
 import Card from "../../../components/ui/Card.tsx";
-import {Navigate, useNavigate, useSearchParams} from "react-router";
+import { useNavigate, useSearchParams} from "react-router";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 import {useEffect, useState} from "react";
 import type {PaginatedUsers} from "../schema.ts";
@@ -36,7 +36,7 @@ const UsersPage = () => {
             .finally(() => setIsLoading(false));
     },[page, sortBy, descending]);
 
-    if (!canViewUsers) return <Navigate to="/projects" replace />;
+    if (!canViewUsers) return <PageError message="You do not have permission to view users." />;
 
     if (error) return <PageError message={error}/>;
 

@@ -10,6 +10,7 @@ import type {UserSummary} from "../../users/schema.ts";
 import {ApiError} from "../../../api/client.ts";
 import Loading from "../../../components/ui/Loading.tsx";
 import PageError from "../../../components/ui/PageError.tsx";
+import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 const EditProjectPage = () => {
 
@@ -23,6 +24,7 @@ const EditProjectPage = () => {
     const [saveError, setSaveError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [notFound, setNotFound] = useState<boolean>(false);
+    const {user: currentUser} = useAuth();
 
     useEffect(() => {
         if (!uuid) return;
@@ -41,6 +43,10 @@ const EditProjectPage = () => {
             })
             .finally(() => setIsLoading(false));
     }, [uuid]);
+
+    const canEditProject = currentUser?.capabilities.includes("EDIT_PROJECT") ?? false;
+
+    if (!canEditProject) return <PageError message="You do not have permission to edit projects." />;
 
     if (notFound) return <PageNotFound/>;
 

@@ -45,6 +45,8 @@ const CreateProjectPage = () => {
 
     if (user === null) return <Navigate to="/" replace />;
 
+    if (!user.capabilities.includes("CREATE_PROJECT")) return <PageError message="You do not have permission to create projects." />;
+
     if (error) return <PageError message={error}/>;
 
     if (isLoading || users === null) return <Loading />;
