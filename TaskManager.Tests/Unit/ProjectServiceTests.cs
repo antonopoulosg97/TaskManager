@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using TaskManager.DTO;
+using TaskManager.Enums;
 using TaskManager.Exceptions;
 using TaskManager.Models;
 using TaskManager.Repositories;
@@ -139,16 +140,61 @@ namespace TaskManager.Tests.Unit
         }
 
         [Fact]
+        public async Task GetProject_OnlyOwnProjectsAndNotMember_ThrowsForbidden()
+        {
+            User employee = TestData.NewUser(1);
+            var project = new Project { Name = "P", Users = { TestData.NewUser(2) } };
+            GivenProject(project);
+
+            await Assert.ThrowsAsync<EntityForbiddenException>(() =>
+                _service.GetProjectByUuidAsync(project.Uuid, employee.Uuid, onlyOwnProjects: true));
+        }
+
+        [Fact]
+        public async Task UpdateProject_NameTaken_ThrowsAlreadyExists()
+        {
+            User manager = TestData.NewUser(1, "EDIT_PROJECT");
+            GivenUser(manager);
+            var project = new Project { Name = "P", User = manager, UserId = manager.Id, Users = { manager } };
+            GivenProject(project);
+            _projects.Setup(r => r.NameExistsAsync("Taken", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+            var dto = new UpdateProjectDTO { Name = "Taken", Status = WorkStatus.Todo, MembersUuids = [manager.Uuid] };
+
+            await Assert.ThrowsAsync<EntityAlreadyExistsException>(() =>
+                _service.UpdateProjectAsync(project.Uuid, manager.Uuid, dto));
+            Assert.Equal("P", project.Name);
+        }
+
+        [Fact]
+        public async Task UpdateProject_RemovingCreator_ThrowsInvalidArgument()
+        {
+            User creator = TestData.NewUser(1, "EDIT_PROJECT");
+            User other = TestData.NewUser(2, "EDIT_PROJECT");
+            GivenUser(other);
+            GivenUsersByUuids(other);
+            var project = new Project { Name = "P", User = creator, UserId = creator.Id, Users = { creator, other } };
+            GivenProject(project);
+
+            var dto = new UpdateProjectDTO { Name = "P", Status = WorkStatus.Todo, MembersUuids = [other.Uuid] };
+
+            await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+                _service.UpdateProjectAsync(project.Uuid, other.Uuid, dto));
+            Assert.Contains(creator, project.Users);
+        }
+
+        [Fact]
         public async Task GetAllProjects_ClampsPageAndPageSize()
         {
-            _projects.Setup(r => r.GetPagedAsync(1, 100, null, It.IsAny<CancellationToken>()))
+            Guid caller = Guid.NewGuid();
+            _projects.Setup(r => r.GetPagedAsync(1, 100, null, caller, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Enumerable.Empty<Project>(), 0));
 
-            var result = await _service.GetAllProjectsAsync(page: 0, pageSize: 500, sortBy: null);
+            var result = await _service.GetAllProjectsAsync(page: 0, pageSize: 500, sortBy: null, caller, onlyOwnProjects: true);
 
             Assert.Equal(1, result.PageNumber);
             Assert.Equal(100, result.PageSize);
-            _projects.Verify(r => r.GetPagedAsync(1, 100, null, It.IsAny<CancellationToken>()), Times.Once);
+            _projects.Verify(r => r.GetPagedAsync(1, 100, null, caller, true, It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using TaskManager.DTO;
+using TaskManager.Enums;
 using TaskManager.Exceptions;
 using TaskManager.Models;
 using TaskManager.Repositories;
@@ -112,6 +113,19 @@ namespace TaskManager.Tests.Unit
 
             Assert.Equal("new-hash", user.Password);
             _users.Verify(r => r.Update(user), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetAll_ClampsPagingAndPassesTheSorting()
+        {
+            _users.Setup(r => r.GetPagedAsync(1, 100, UserSortBy.Username, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Enumerable.Empty<User>(), 0));
+
+            var result = await _service.GetAllAsync(page: 0, pageSize: 500, UserSortBy.Username, descending: true);
+
+            Assert.Equal(1, result.PageNumber);
+            Assert.Equal(100, result.PageSize);
+            _users.Verify(r => r.GetPagedAsync(1, 100, UserSortBy.Username, true, It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

@@ -97,14 +97,14 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook Form + Zod
 - `User` → one `Role`.
 - `Project` and `ProjectTask` each have a creator (`UserId`/`User`) and a many-to-many `Users` collection (members). `User` exposes both sides as `Projects`/`CreatedProjects` and `Tasks`/`CreatedTasks`, so every such relationship must be mapped explicitly in `OnModelCreating`.
 - Project names are unique, on create and on update (409); task names are unique within a project.
-- Phone numbers are optional: 10–15 characters, only digits with an optional `+` at the start. The rule is in `SignUpDTO`, `UpdateUserDTO` and `profileFormSchema` of the client; keep them the same.
+- Phone numbers are optional: 10–15 characters (spaces count), only digits with single spaces between them and an optional `+` at the start, e.g. `+30 6965656565`. The rule is in `SignUpDTO`, `UpdateUserDTO` and `profileFormSchema` of the client; keep them the same.
 - Deleting a project soft-deletes its tasks.
 
 ## Tests
 
 - `TaskManager.Tests/ApiTests.cs`: `ApiFactory : WebApplicationFactory<Program>` runs the real API in-process with environment `Testing` and test JWT/admin settings. Only the database is replaced: in-memory SQLite (`EnsureCreated`) by default, or a fresh PostgreSQL database per test built with the real migrations when `TASKMANAGER_TEST_POSTGRES` is set (by `run-tests.ps1 -Postgres`).
-- 86 integration tests, all passing on PostgreSQL (97.3% line / 94.6% branch coverage, report made before the unit tests).
-- `TaskManager.Tests/Unit/`: 20 unit tests for `ProjectService`, `TaskService` and `UserService` with Moq mocks of the repositories, `IEncryptionUtil`, `ITokenService` and `IMapper`. `TestData.Context()` gives a SQLite context that is never opened: with mocked repositories nothing is tracked, so `SaveChangesAsync` returns 0. Methods that query `TaskManagerContext` directly (`SignUpAsync`, `AdminUpdateAsync`, `DeleteAsync` of `UserService`) are covered only by the integration tests.
+- 111 integration tests. All 137 tests (with the unit tests below) pass on PostgreSQL (95.5% line / 94.9% branch coverage).
+- `TaskManager.Tests/Unit/`: 26 unit tests for `ProjectService`, `TaskService` and `UserService` with Moq mocks of the repositories, `IEncryptionUtil`, `ITokenService` and `IMapper`. `TestData.Context()` gives a SQLite context that is never opened: with mocked repositories nothing is tracked, so `SaveChangesAsync` returns 0. Methods that query `TaskManagerContext` directly (`SignUpAsync`, `AdminUpdateAsync`, `DeleteAsync` of `UserService`) are covered only by the integration tests.
 
 ## Logging
 

@@ -239,7 +239,7 @@ Authorization: Bearer <token>
 | PUT | `/tasks/{uuid}` | Task creator or admin | Update a task and replace its members |
 | DELETE | `/tasks/{uuid}` | Task creator or admin | Delete a task |
 
-List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`. `/projects` also accepts `myProjects=true`, which returns only the projects the caller is a member of.
+List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`. `/projects` also accepts `myProjects=true`, which returns only the projects the caller is a member of. `/users` also accepts `descending=true`, which reverses the sort order. Users can be sorted by `Lastname` (default), `Role`, `CreatedAt` or `Username`.
 
 ## Roles and rules
 
@@ -255,10 +255,12 @@ New accounts are employees. An admin changes a role with `PUT /users/{uuid}`.
 - Project creators are added as members automatically, and so are task creators.
 - Every task member must also be a member of the project.
 - Managers join and leave projects on their own. Employees are added and removed by managers.
+- The project creator can only leave the project themselves; nobody else can remove them. After leaving, they can only come back by joining again.
 - When someone leaves a project or is removed from it, they are removed from its tasks and the tasks they created are deleted.
 - When a user is deleted, the projects and tasks they created pass to the admin who deleted them.
 - The last admin can't be deleted or lose the ADMIN role.
 - Project names are unique, and task names are unique within a project.
+- Phone numbers are optional: 10–15 characters (spaces count), only digits with single spaces between them and an optional `+` at the start, for example `+30 6965656565`.
 - Deletes are soft: rows are marked as deleted and hidden from every query.
 
 ## Tests
@@ -267,8 +269,8 @@ The test project has two kinds of tests, both written with xUnit:
 
 | Kind | Where | What they test |
 |---|---|---|
-| Integration tests (86) | `TaskManager.Tests/ApiTests.cs` | The real API inside the test process: HTTP request → controller → service → repository → database |
-| Unit tests (20) | `TaskManager.Tests/Unit/` | One service at a time (`ProjectService`, `TaskService`, `UserService`) with mocked repositories (Moq). No database and no HTTP |
+| Integration tests (111) | `TaskManager.Tests/ApiTests.cs` | The real API inside the test process: HTTP request → controller → service → repository → database |
+| Unit tests (26) | `TaskManager.Tests/Unit/` | One service at a time (`ProjectService`, `TaskService`, `UserService`) with mocked repositories (Moq). No database and no HTTP |
 
 Run them all:
 
@@ -290,7 +292,7 @@ powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgr
 
 It starts its own temporary database on port 5434 and removes it afterwards, so your data isn't touched.
 
-Latest report on PostgreSQL, made before the unit tests were added: 86 of 86 tests passing, 97.3% of lines and 94.6% of branches covered.
+Latest report on PostgreSQL: 137 of 137 tests passing, 95.5% of lines and 94.9% of branches covered.
 
 ### Postman
 

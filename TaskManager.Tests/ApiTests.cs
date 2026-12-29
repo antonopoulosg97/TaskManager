@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -184,7 +185,7 @@ namespace TaskManager.Tests
 
         protected async Task<UserReadOnlyDTO> Register(string username)
         {
-            var response = await Send(HttpMethod.Post, "api/v1/auth/register/user", body: new SignUpDTO
+            var response = await Send(HttpMethod.Post, "api/v1/auth/register", body: new SignUpDTO
             {
                 Username = username,
                 Password = Password,
@@ -271,7 +272,7 @@ namespace TaskManager.Tests
         public async Task Register_with_taken_username_returns_409()
         {
             await Register("nikos");
-            var response = await Send(HttpMethod.Post, "api/v1/auth/register/user", body: new SignUpDTO
+            var response = await Send(HttpMethod.Post, "api/v1/auth/register", body: new SignUpDTO
             {
                 Username = "nikos", Password = Password, Firstname = "First", Lastname = "Last"
             });
@@ -281,11 +282,59 @@ namespace TaskManager.Tests
         [Fact]
         public async Task Register_with_weak_password_returns_400()
         {
-            var response = await Send(HttpMethod.Post, "api/v1/auth/register/user", body: new SignUpDTO
+            var response = await Send(HttpMethod.Post, "api/v1/auth/register", body: new SignUpDTO
             {
                 Username = "nikos", Password = "weakpassword", Firstname = "First", Lastname = "Last"
             });
             await Expect(HttpStatusCode.BadRequest, response);
+        }
+
+        [Theory]
+        [InlineData("6900000000")]
+        [InlineData("+306900000000")]
+        [InlineData("+30 6965656565")]
+        [InlineData(null)]
+        public async Task Register_accepts_a_valid_or_missing_phone_number(string? phoneNumber)
+        {
+            var response = await Send(HttpMethod.Post, "api/v1/auth/register", body: new SignUpDTO
+            {
+                Username = "nikos", Password = Password, Firstname = "First", Lastname = "Last", PhoneNumber = phoneNumber
+            });
+            await Expect(HttpStatusCode.Created, response);
+            Assert.Equal(phoneNumber, (await Read<UserReadOnlyDTO>(response)).PhoneNumber);
+        }
+
+        [Theory]
+        [InlineData("69000abcde")]
+        [InlineData("690-000-0000")]
+        [InlineData("6900000000+")]
+        [InlineData("          ")]
+        [InlineData("690  0000000")]
+        [InlineData("690000000")]
+        [InlineData("6900000000000000")]
+        public async Task Register_with_invalid_phone_number_returns_400(string phoneNumber)
+        {
+            var response = await Send(HttpMethod.Post, "api/v1/auth/register", body: new SignUpDTO
+            {
+                Username = "nikos", Password = Password, Firstname = "First", Lastname = "Last", PhoneNumber = phoneNumber
+            });
+            await Expect(HttpStatusCode.BadRequest, response);
+        }
+
+        // The frontend reads these claims from the token.
+        [Fact]
+        public async Task Token_contains_the_short_claim_names_and_the_capabilities()
+        {
+            UserReadOnlyDTO user = await Register("nikos");
+            Actor nikos = await Login("nikos");
+
+            var claims = new JwtSecurityTokenHandler().ReadJwtToken(nikos.Token).Claims.ToList();
+
+            Assert.Equal(user.Uuid.ToString(), claims.Single(c => c.Type == "sub").Value);
+            Assert.Equal("nikos", claims.Single(c => c.Type == "unique_name").Value);
+            Assert.Equal("EMPLOYEE", claims.Single(c => c.Type == "role").Value);
+            Assert.Equal(["VIEW_OWN_PROJECTS", "VIEW_TASKS"],
+                claims.Where(c => c.Type == "capability").Select(c => c.Value).Order(StringComparer.Ordinal));
         }
 
         [Fact]
@@ -377,6 +426,17 @@ namespace TaskManager.Tests
 
             UserReadOnlyDTO user = await Get<UserReadOnlyDTO>($"api/v1/users/{nikos.Uuid}", nikos);
             Assert.Equal("Changed", user.Firstname);
+        }
+
+        [Fact]
+        public async Task Profile_updates_with_invalid_phone_number_return_400()
+        {
+            Actor nikos = await Employee("nikos");
+
+            await Expect(HttpStatusCode.BadRequest, await Send(HttpMethod.Put, "api/v1/users/me", nikos,
+                new UpdateUserDTO { Firstname = "First", Lastname = "Last", PhoneNumber = "69000abcde" }));
+            await Expect(HttpStatusCode.BadRequest, await Send(HttpMethod.Put, $"api/v1/users/{nikos.Uuid}", await Admin(),
+                new AdminUpdateUserDTO { Firstname = "First", Lastname = "Last", PhoneNumber = "69000abcde", RoleId = ManagerRoleId }));
         }
 
         [Fact]
@@ -497,18 +557,63 @@ namespace TaskManager.Tests
         }
 
         [Fact]
-        public async Task Everyone_sees_all_projects_with_task_counts()
+        public async Task Managers_and_admins_see_all_projects_with_task_counts()
+        {
+            Actor owner = await Manager("maria");
+            Actor other = await Manager("kostas");
+            ProjectReadOnlyDTO project = await CreateProject(owner, "Website");
+            await CreateTask(owner, project.Uuid, "Design");
+            await CreateProject(owner, "Mobile");
+
+            foreach (Actor actor in new[] { other, await Admin() })
+            {
+                var result = await Get<PaginatedResult<ProjectReadOnlyDTO>>("api/v1/projects", actor);
+                Assert.Equal(2, result.TotalRecords);
+                Assert.Equal(1, result.Data.Single(p => p.Uuid == project.Uuid).TaskCount);
+            }
+        }
+
+        [Fact]
+        public async Task Employee_sees_only_the_projects_they_are_a_member_of()
         {
             Actor manager = await Manager("maria");
-            ProjectReadOnlyDTO project = await CreateProject(manager, "Website");
-            await CreateTask(manager, project.Uuid, "Design");
-            await CreateProject(manager, "Mobile");
             Actor nikos = await Employee("nikos");
+            ProjectReadOnlyDTO own = await CreateProject(manager, "Website", nikos);
+            await CreateProject(manager, "Mobile");
 
-            var result = await Get<PaginatedResult<ProjectReadOnlyDTO>>("api/v1/projects", nikos);
+            // myProjects=false must not open the other projects to an employee
+            foreach (string url in new[] { "api/v1/projects", "api/v1/projects?myProjects=false" })
+            {
+                var result = await Get<PaginatedResult<ProjectReadOnlyDTO>>(url, nikos);
+                Assert.Equal(1, result.TotalRecords);
+                Assert.Equal(own.Uuid, Assert.Single(result.Data).Uuid);
+            }
+        }
 
-            Assert.Equal(2, result.TotalRecords);
-            Assert.Equal(1, result.Data.Single(p => p.Uuid == project.Uuid).TaskCount);
+        [Fact]
+        public async Task My_projects_filter_returns_only_the_projects_of_the_manager()
+        {
+            Actor owner = await Manager("maria");
+            Actor other = await Manager("kostas");
+            ProjectReadOnlyDTO shared = await CreateProject(owner, "Website", other);
+            await CreateProject(owner, "Mobile");
+
+            var result = await Get<PaginatedResult<ProjectReadOnlyDTO>>("api/v1/projects?myProjects=true", other);
+
+            Assert.Equal(1, result.TotalRecords);
+            Assert.Equal(shared.Uuid, Assert.Single(result.Data).Uuid);
+        }
+
+        [Fact]
+        public async Task Project_details_are_hidden_from_non_member_employees_but_not_managers()
+        {
+            Actor owner = await Manager("maria");
+            Actor other = await Manager("kostas");
+            Actor nikos = await Employee("nikos");
+            ProjectReadOnlyDTO project = await CreateProject(owner, "Website");
+
+            await Expect(HttpStatusCode.Forbidden, await Send(HttpMethod.Get, $"api/v1/projects/{project.Uuid}", nikos));
+            await Expect(HttpStatusCode.OK, await Send(HttpMethod.Get, $"api/v1/projects/{project.Uuid}", other));
         }
 
         [Fact]
@@ -548,6 +653,52 @@ namespace TaskManager.Tests
             Assert.Equal(WorkStatus.Done, details.Status);
             Assert.Contains(details.Members, m => m.Uuid == anna.Uuid);
             Assert.DoesNotContain(details.Members, m => m.Uuid == nikos.Uuid);
+        }
+
+        [Fact]
+        public async Task Renaming_a_project_to_an_existing_name_returns_409()
+        {
+            Actor manager = await Manager("maria");
+            await CreateProject(manager, "Website");
+            ProjectReadOnlyDTO project = await CreateProject(manager, "Mobile");
+
+            await Expect(HttpStatusCode.Conflict, await Send(HttpMethod.Put, $"api/v1/projects/{project.Uuid}", manager, ProjectUpdate("Website", WorkStatus.Todo, manager)));
+
+            ProjectDetailsDTO details = await Get<ProjectDetailsDTO>($"api/v1/projects/{project.Uuid}", manager);
+            Assert.Equal("Mobile", details.Name);
+        }
+
+        [Fact]
+        public async Task Update_that_keeps_the_project_name_is_allowed()
+        {
+            Actor manager = await Manager("maria");
+            ProjectReadOnlyDTO project = await CreateProject(manager, "Website");
+            await Expect(HttpStatusCode.OK, await Send(HttpMethod.Put, $"api/v1/projects/{project.Uuid}", manager, ProjectUpdate("Website", WorkStatus.Done, manager)));
+        }
+
+        [Fact]
+        public async Task Update_cannot_remove_the_project_creator()
+        {
+            Actor owner = await Manager("maria");
+            Actor other = await Manager("kostas");
+            ProjectReadOnlyDTO project = await CreateProject(owner, "Website", other);
+
+            await Expect(HttpStatusCode.BadRequest, await Send(HttpMethod.Put, $"api/v1/projects/{project.Uuid}", other, ProjectUpdate("Website", WorkStatus.Todo, other)));
+
+            ProjectDetailsDTO details = await Get<ProjectDetailsDTO>($"api/v1/projects/{project.Uuid}", owner);
+            Assert.Contains(details.Members, m => m.Uuid == owner.Uuid);
+        }
+
+        [Fact]
+        public async Task Creator_who_left_can_only_come_back_by_joining()
+        {
+            Actor owner = await Manager("maria");
+            Actor other = await Manager("kostas");
+            ProjectReadOnlyDTO project = await CreateProject(owner, "Website", other);
+            await Expect(HttpStatusCode.OK, await Send(HttpMethod.Post, $"api/v1/projects/{project.Uuid}/leave", owner));
+
+            await Expect(HttpStatusCode.BadRequest, await Send(HttpMethod.Put, $"api/v1/projects/{project.Uuid}", other, ProjectUpdate("Website", WorkStatus.Todo, owner, other)));
+            await Expect(HttpStatusCode.OK, await Send(HttpMethod.Post, $"api/v1/projects/{project.Uuid}/join", owner));
         }
 
         [Fact]
@@ -679,11 +830,25 @@ namespace TaskManager.Tests
         }
 
         [Fact]
-        public async Task Non_member_employee_can_view_a_task()
+        public async Task Non_member_employee_cannot_view_a_task_but_a_manager_can()
+        {
+            Actor owner = await Manager("maria");
+            Actor other = await Manager("kostas");
+            Actor nikos = await Employee("nikos");
+            ProjectReadOnlyDTO project = await CreateProject(owner, "Website");
+            TaskReadOnlyDTO task = await CreateTask(owner, project.Uuid, "Design");
+
+            await Expect(HttpStatusCode.Forbidden, await Send(HttpMethod.Get, $"api/v1/tasks/{task.Uuid}", nikos));
+            await Expect(HttpStatusCode.OK, await Send(HttpMethod.Get, $"api/v1/tasks/{task.Uuid}", other));
+        }
+
+        // The employee is a member of the project, not of the task.
+        [Fact]
+        public async Task Project_member_employee_can_view_every_task_of_the_project()
         {
             Actor manager = await Manager("maria");
             Actor nikos = await Employee("nikos");
-            ProjectReadOnlyDTO project = await CreateProject(manager, "Website");
+            ProjectReadOnlyDTO project = await CreateProject(manager, "Website", nikos);
             TaskReadOnlyDTO task = await CreateTask(manager, project.Uuid, "Design");
 
             TaskReadOnlyDTO seen = await Get<TaskReadOnlyDTO>($"api/v1/tasks/{task.Uuid}", nikos);
@@ -797,6 +962,31 @@ namespace TaskManager.Tests
             Assert.Equal(ProjectTaskPriority.High, saved.Priority);
             Assert.Equal(WorkStatus.InProgress, saved.Status);
             Assert.Equal(new DateOnly(2030, 1, 15), saved.DueDate);
+        }
+
+        [Fact]
+        public async Task Renaming_a_task_to_an_existing_name_in_the_project_returns_409()
+        {
+            Actor manager = await Manager("maria");
+            ProjectReadOnlyDTO project = await CreateProject(manager, "Website");
+            await CreateTask(manager, project.Uuid, "Design");
+            TaskReadOnlyDTO task = await CreateTask(manager, project.Uuid, "Build");
+
+            await Expect(HttpStatusCode.Conflict, await Send(HttpMethod.Put, $"api/v1/tasks/{task.Uuid}", manager, TaskUpdate("Design", manager)));
+
+            Assert.Equal("Build", (await Get<TaskReadOnlyDTO>($"api/v1/tasks/{task.Uuid}", manager)).Name);
+        }
+
+        [Fact]
+        public async Task Task_can_be_renamed_to_a_name_used_in_another_project()
+        {
+            Actor manager = await Manager("maria");
+            ProjectReadOnlyDTO website = await CreateProject(manager, "Website");
+            ProjectReadOnlyDTO mobile = await CreateProject(manager, "Mobile");
+            await CreateTask(manager, website.Uuid, "Design");
+            TaskReadOnlyDTO task = await CreateTask(manager, mobile.Uuid, "Build");
+
+            await Expect(HttpStatusCode.OK, await Send(HttpMethod.Put, $"api/v1/tasks/{task.Uuid}", manager, TaskUpdate("Design", manager)));
         }
 
         [Fact]
@@ -951,7 +1141,7 @@ namespace TaskManager.Tests
         }
 
         [Fact]
-        public async Task Update_without_description_keeps_the_old_one()
+        public async Task Update_without_description_clears_it()
         {
             Actor manager = await Manager("maria");
             ProjectReadOnlyDTO project = await CreateProject(manager, "Website");
@@ -962,7 +1152,7 @@ namespace TaskManager.Tests
             await Expect(HttpStatusCode.OK, await Send(HttpMethod.Put, $"api/v1/tasks/{task.Uuid}", manager, update));
 
             TaskReadOnlyDTO saved = await Get<TaskReadOnlyDTO>($"api/v1/tasks/{task.Uuid}", manager);
-            Assert.Equal("New description", saved.Description);
+            Assert.Null(saved.Description);
         }
     }
 
@@ -1002,18 +1192,56 @@ namespace TaskManager.Tests
             await Employee("nikos");
             await Manager("maria");
 
-            var result = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=Role", await Admin());
-            Assert.Equal(["ADMIN", "MANAGER", "EMPLOYEE"], result.Data.Select(u => u.Role));
+            var ascending = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=Role", await Admin());
+            Assert.Equal(["ADMIN", "MANAGER", "EMPLOYEE"], ascending.Data.Select(u => u.Role));
+
+            var descending = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=Role&descending=true", await Admin());
+            Assert.Equal(["EMPLOYEE", "MANAGER", "ADMIN"], descending.Data.Select(u => u.Role));
         }
 
         [Fact]
-        public async Task Users_can_be_sorted_by_newest()
+        public async Task Users_can_be_sorted_by_creation_date()
         {
             await Register("nikos");
             await Register("anna");
 
-            var result = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=CreatedAt", await Admin());
-            Assert.Equal(["anna", "nikos", ApiFactory.AdminUsername], result.Data.Select(u => u.Username));
+            var oldestFirst = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=CreatedAt", await Admin());
+            Assert.Equal([ApiFactory.AdminUsername, "nikos", "anna"], oldestFirst.Data.Select(u => u.Username));
+
+            var newestFirst = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=CreatedAt&descending=true", await Admin());
+            Assert.Equal(["anna", "nikos", ApiFactory.AdminUsername], newestFirst.Data.Select(u => u.Username));
+        }
+
+        [Fact]
+        public async Task Users_can_be_sorted_by_username()
+        {
+            await Register("nikos");
+            await Register("anna");
+
+            var ascending = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=Username", await Admin());
+            Assert.Equal(["anna", "nikos", ApiFactory.AdminUsername], ascending.Data.Select(u => u.Username));
+
+            var descending = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?sortBy=Username&descending=true", await Admin());
+            Assert.Equal([ApiFactory.AdminUsername, "nikos", "anna"], descending.Data.Select(u => u.Username));
+        }
+
+        [Fact]
+        public async Task Users_are_sorted_by_lastname_by_default()
+        {
+            foreach (var (username, lastname) in new[] { ("user1", "Zafeiriou"), ("user2", "Aaronidis") })
+            {
+                var response = await Send(HttpMethod.Post, "api/v1/auth/register", body: new SignUpDTO
+                {
+                    Username = username, Password = Password, Firstname = "First", Lastname = lastname
+                });
+                await Expect(HttpStatusCode.Created, response);
+            }
+
+            var ascending = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users", await Admin());
+            Assert.Equal(["user2", ApiFactory.AdminUsername, "user1"], ascending.Data.Select(u => u.Username));
+
+            var descending = await Get<PaginatedResult<UserReadOnlyDTO>>("api/v1/users?descending=true", await Admin());
+            Assert.Equal(["user1", ApiFactory.AdminUsername, "user2"], descending.Data.Select(u => u.Username));
         }
     }
 
