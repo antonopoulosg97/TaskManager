@@ -114,7 +114,7 @@ namespace TaskManager.Controllers
         /// <response code="401">If the request is not authenticated.</response>
         /// <response code="403">If the caller does not have the EDIT_PROJECT permission.</response>
         /// <response code="404">If no project exists with the given UUID.</response>
-        /// /// <response code="409">If a project with the same name already exists.</response>
+        /// <response code="409">If a project with the same name already exists.</response>
         [HttpPut("{uuid:guid}")]
         [Authorize(Policy = "EDIT_PROJECT")]
         [ProducesResponseType(typeof(ProjectReadOnlyDTO), StatusCodes.Status200OK)]
