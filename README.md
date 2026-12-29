@@ -5,10 +5,10 @@ An app for managing projects, tasks and users. It has two parts:
 - **API** (the [`TaskManager`](TaskManager) folder): a REST API with JWT authentication and capability-based permissions, built with ASP.NET Core (.NET 10), Entity Framework Core and PostgreSQL 18.
 - **Frontend** (the [`client`](client) folder): a React app built with TypeScript, Vite, Tailwind CSS and React Router. See [Frontend](#frontend).
 
-There are two ways to run the API:
+There are two ways to run the app:
 
-- [Build and deploy with Docker](#build-and-deploy-with-docker): the API and the database run in containers, in the Production environment. Only Docker is needed.
-- [Local development](#local-development): the database runs in Docker and the API runs on your machine with `dotnet run`, in the Development environment.
+- [Build and deploy with Docker](#build-and-deploy-with-docker): the frontend, the API and the database run in containers, with the API in the Production environment. Only Docker is needed.
+- [Local development](#local-development): the database runs in Docker, and the API and the frontend run on your machine with `dotnet run` and `npm run dev`.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ There are two ways to run the API:
     ```bash
     dotnet tool install --global dotnet-ef
     ```
-- For the frontend: [Node.js](https://nodejs.org/) 22 or later.
+  - For the frontend: [Node.js](https://nodejs.org/) 22.12 or later
 
 ## Build and deploy with Docker
 
@@ -46,7 +46,7 @@ Fill in the values in `.env`. Docker Compose reads them and passes them to the c
 | `JWT_AUDIENCE` | `https://localhost:8081` | Audience written in the tokens |
 | `ADMIN_USERNAME` | `admin` | Username of the first admin |
 | `ADMIN_PASSWORD` | `choose-an-admin-password` | Password of the first admin |
-| `CORS_ORIGIN` | `http://localhost:5173` | Address of the frontend that may call the API |
+| `CORS_ORIGIN` | `http://localhost:5173` | Address of the frontend that may call the API. The frontend container runs at this address |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | Environment of the API container |
 | `APP_PORT` | `8081` | Port of the API on your machine |
 
@@ -59,12 +59,20 @@ docker compose up -d --build
 This command:
 
 1. Builds the API image from the `Dockerfile`. The build has two stages: the .NET SDK image restores and publishes the app in Release mode, and the final image keeps only the ASP.NET runtime and the published files.
-2. Starts PostgreSQL (`taskmanager-db`) and waits until its health check passes.
-3. Starts the API (`taskmanager-app`). On startup it applies the EF Core migrations (`Database__MigrateOnStartup`) and creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` if there is none.
+2. Builds the frontend image from `client/Dockerfile`, also in two stages: Node builds the app, and the final image keeps only nginx and the built files.
+3. Starts PostgreSQL (`taskmanager-db`) and waits until its health check passes.
+4. Starts the API (`taskmanager-app`). On startup it applies the EF Core migrations (`Database__MigrateOnStartup`) and creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` if there is none.
+5. Starts the frontend (`taskmanager-client`).
 
-The first build downloads the .NET images and takes a few minutes. Later builds reuse them and take seconds.
+The first build downloads the .NET, Node and nginx images and takes a few minutes. Later builds reuse them and take seconds.
 
-The API runs at `http://localhost:8081` and Swagger UI at `http://localhost:8081/swagger`. Inside the container the API listens on port 8080 over HTTP; `APP_PORT` maps it to your machine.
+| Address | What runs there |
+|---|---|
+| `http://localhost:5173` | The app. Sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`, or create an account |
+| `http://localhost:8081` | The API |
+| `http://localhost:8081/swagger` | Swagger UI |
+
+Inside the container the API listens on port 8080 over HTTP; `APP_PORT` maps it to your machine.
 
 ### Useful commands
 
@@ -73,6 +81,7 @@ The API runs at `http://localhost:8081` and Swagger UI at `http://localhost:8081
 | `docker compose logs -f webapp` | Follow the API logs |
 | `docker compose up -d --build` | Rebuild and restart after a code change |
 | `docker compose stop webapp` | Stop only the API, the database keeps running |
+| `docker compose stop client` | Stop only the frontend, for example to use `npm run dev` on the same port |
 | `docker compose down` | Stop and remove the containers. The data stays in the `pgdata` volume |
 | `docker compose down -v` | Same, and **delete all data** |
 
@@ -139,6 +148,26 @@ The API runs at `https://localhost:7000`.
 
 On first start, the app creates an admin user from `Admin:Username` and `Admin:Password`.
 
+### 5. Run the frontend
+
+Create the file `client/.env.local` with the address of the API. It is not committed.
+
+```
+VITE_API_URL=https://localhost:7000/api/v1
+```
+
+Then, in a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The app runs at `http://localhost:5173`. If the frontend container is running, stop it first with `docker compose stop client`, because it uses the same port.
+
+To work only on the frontend, you can use the API of the Docker deploy instead: set `VITE_API_URL=http://localhost:8081/api/v1`. Restart `npm run dev` after changing the file.
+
 ### Swagger
 
 In Development, Swagger UI is at `https://localhost:7000/swagger`. The OpenAPI document it reads is at `/openapi/v1.json`. In other environments Swagger is off unless `Swagger:Enabled` is `true`, as it is in the Docker deploy.
@@ -156,28 +185,36 @@ Browsers only allow calls from the address in the `Cors:Origin` setting. Without
 
 ## Frontend
 
-The frontend is in the [`client`](client) folder. It is a work in progress: the pages show mock data and are not connected to the API yet.
+The frontend is in the [`client`](client) folder. It is a single-page app that uses the API for everything: sign-in, projects, tasks and users.
 
-Built with React 19, TypeScript, Vite, Tailwind CSS v4 and React Router.
-
-### Run it
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Then open http://localhost:5173. This is the address the API allows by default (see [Connecting a frontend](#connecting-a-frontend)).
+Built with React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook Form and Zod. To run it, see [Build and deploy with Docker](#build-and-deploy-with-docker) or [Run the frontend](#5-run-the-frontend).
 
 ### Pages
 
-| Route | Page |
-|---|---|
-| `/login` | Sign in |
-| `/register` | Create an account |
-| `/projects` | Projects list, with sorting and pagination kept in the URL |
-| `/projects/:uuid` | A project's details, members and tasks |
+| Route | Page | Who can use it |
+|---|---|---|
+| `/` | Sign in | Everyone |
+| `/register` | Create an account | Everyone |
+| `/projects` | Projects list, with sorting, pagination and a "My projects" filter | Logged in |
+| `/projects/new` | Create a project | Manager or admin |
+| `/projects/:uuid` | A project's details, members and tasks; join, leave, edit or delete it | Logged in |
+| `/projects/:uuid/edit` | Edit a project | Manager or admin |
+| `/projects/:uuid/tasks/new` | Create a task in a project | Manager or admin |
+| `/tasks/:uuid` | A task's details | Logged in |
+| `/tasks/:uuid/edit` | Edit a task | The task's creator or admin |
+| `/profile` | Your own profile | Logged in |
+| `/profile/password` | Change your password | Logged in |
+| `/users` | Users table, sorted by clicking a column | Manager or admin |
+| `/users/:uuid` | A user's details. Admins can also edit or delete the user | Logged in |
+
+The API makes the final check on every request. The frontend hides the actions a user is not allowed to do, based on the capabilities in their token.
+
+### How it works
+
+- After sign-in the token is kept in `localStorage` and sent with every request. When it expires, the next request signs the user out, and signing in again returns them to the same page.
+- Responses from the API are validated with Zod, and forms are checked with the same rules as the API before anything is sent.
+- If saving fails, the form stays open with the error message, so nothing the user typed is lost.
+- The page, sorting and filters are kept in the URL, so they survive a refresh.
 
 ### Folder structure
 
@@ -185,10 +222,11 @@ The code is organised by feature:
 
 ```
 client/src/
-├── features/       auth, projects: the pages and components of each feature
+├── api/            apiFetch, used by every request, and the token storage
+├── features/       auth, projects, tasks, users: the pages, components, API calls and schemas of each feature
 ├── components/     shared components: layout (Header, Footer) and ui (Button, Pagination, badges)
+├── schemas/        Zod schemas shared between features
 ├── pages/          pages that belong to no feature (Not Found)
-├── types/api.ts    TypeScript types that match the API's DTOs
 └── utils/          helpers, such as date formatting
 ```
 
@@ -304,7 +342,7 @@ The `postman/` folder has a Postman collection with a request for every endpoint
 4. In the environment, fill in `adminUsername` and `adminPassword` with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` from your `.env`, and save.
 5. Run the requests in order, from top to bottom.
 
-The collection sends `{{token}}` as a Bearer token on every request. The two requests marked "as employee" send `{{employeeToken}}`, and "Request without token" sends none. After a request returns a value that later requests need, copy it from the response into the environment:
+The collection sends `{{token}}` as a Bearer token on every request. The requests marked "as employee" send `{{employeeToken}}`, and "Request without token" sends none. After a request returns a value that later requests need, copy it from the response into the environment:
 
 | Request | Copy | Into |
 |---|---|---|
@@ -319,9 +357,9 @@ After **Change my password**, set `employeePassword` to the new password (`Emplo
 
 | Folder | Requests | What they show |
 |---|---|---|
-| Auth | Register, login as admin and employee, wrong password (401), request without token (401) | Sign-up, login and that protected routes need a token |
+| Auth | Register, register with an invalid phone number (400), login as admin and employee, wrong password (401), request without token (401) | Sign-up, login and that protected routes need a token |
 | Users | List users, get a user, update own profile, change own password, admin changes a role | Own-profile routes and admin-only routes |
-| Projects | Create, same name again (409), list with paging and sorting, get, update, leave, join | Project rules: unique names, members, join and leave |
+| Projects | Create, same name again (409), list with paging and sorting, list as employee, own projects only, get, update, leave, join | Project rules: unique names, visibility, members, join and leave |
 | Tasks | Create, get, update | Task members must be project members; the creator stays a member |
 | Cleanup | Delete task, delete project, get deleted project (404), delete user | Soft deletes. The database ends as it started, so the collection can run again |
 
@@ -364,7 +402,8 @@ Supporting folders:
 | `Migrations/` | EF Core migrations that build the database |
 | `TaskManager.Tests/` | Integration tests, unit tests (`Unit/`) and the report script |
 | `postman/` | Postman collection and environment for manual API testing |
-| `Dockerfile`, `docker-compose.yml` | Docker image of the API and the two containers (API and PostgreSQL) |
+| `client/` | The [frontend](#frontend), with its own `Dockerfile` |
+| `Dockerfile`, `docker-compose.yml` | Docker image of the API and the three containers (frontend, API and PostgreSQL) |
 
 ### Domain model
 
