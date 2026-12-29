@@ -204,17 +204,17 @@ Built with React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook
 | `/tasks/:uuid/edit` | Edit a task | The task's creator or admin |
 | `/profile` | Your own profile | Logged in |
 | `/profile/password` | Change your password | Logged in |
-| `/users` | Users table, sorted by clicking a column | Manager or admin |
+| `/users` | Users table, with search by name and sorting by clicking a column | Manager or admin |
 | `/users/:uuid` | A user's details. Admins can also edit or delete the user | Logged in |
 
-The API makes the final check on every request. The frontend hides the actions a user is not allowed to do, based on the capabilities in their token.
+The API makes the final check on every request. The frontend hides the actions a user is not allowed to do, based on the capabilities in their token, and shows a message if they open such a page from its URL.
 
 ### How it works
 
-- After sign-in the token is kept in `localStorage` and sent with every request. When it expires, the next request signs the user out, and signing in again returns them to the same page.
+- After sign-in the token is kept in `localStorage` and sent with every request. When it expires, the next request signs the user out, and signing in again returns them to the same page. After a logout, signing in opens the projects list.
 - Responses from the API are validated with Zod, and forms are checked with the same rules as the API before anything is sent.
 - If saving fails, the form stays open with the error message, so nothing the user typed is lost.
-- The page, sorting and filters are kept in the URL, so they survive a refresh.
+- The page, sorting, filters and search are kept in the URL, so they survive a refresh.
 
 ### Folder structure
 
@@ -249,7 +249,7 @@ Authorization: Bearer <token>
 
 | Method | Route | Access | Description |
 |---|---|---|---|
-| GET | `/users` | Manager or admin | List users, with paging and sorting |
+| GET | `/users` | Manager or admin | List users, with paging, sorting and search |
 | GET | `/users/{uuid}` | Logged in | Get a user |
 | PUT | `/users/me` | Logged in | Update your own profile |
 | PUT | `/users/me/password` | Logged in | Change your password |
@@ -277,7 +277,7 @@ Authorization: Bearer <token>
 | PUT | `/tasks/{uuid}` | Task creator or admin | Update a task and replace its members |
 | DELETE | `/tasks/{uuid}` | Task creator or admin | Delete a task |
 
-List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`. `/projects` also accepts `myProjects=true`, which returns only the projects the caller is a member of. `/users` also accepts `descending=true`, which reverses the sort order. Users can be sorted by `Lastname` (default), `Role`, `CreatedAt` or `Username`.
+List routes accept the query parameters `pageNumber`, `pageSize` and `sortBy`. `/projects` also accepts `myProjects=true`, which returns only the projects the caller is a member of. `/users` also accepts `descending=true`, which reverses the sort order. Users can be sorted by `Lastname` (default), `Role`, `CreatedAt` or `Username`. `/users?search=...` returns the users whose first and last name, in either order, contain the text; case and accents are ignored.
 
 ## Roles and rules
 
@@ -307,7 +307,7 @@ The test project has two kinds of tests, both written with xUnit:
 
 | Kind | Where | What they test |
 |---|---|---|
-| Integration tests (111) | `TaskManager.Tests/ApiTests.cs` | The real API inside the test process: HTTP request → controller → service → repository → database |
+| Integration tests (122) | `TaskManager.Tests/ApiTests.cs`, `TaskManager.Tests/SearchTests.cs` | The real API inside the test process: HTTP request → controller → service → repository → database |
 | Unit tests (26) | `TaskManager.Tests/Unit/` | One service at a time (`ProjectService`, `TaskService`, `UserService`) with mocked repositories (Moq). No database and no HTTP |
 
 Run them all:
@@ -316,7 +316,7 @@ Run them all:
 dotnet test TaskManager.Tests
 ```
 
-That command uses an in-memory SQLite database for the integration tests and needs no setup. To run only the unit tests:
+That command uses an in-memory SQLite database for the integration tests and needs no setup. The user search tests are skipped, except for the blank search, because they need PostgreSQL. To run only the unit tests:
 
 ```bash
 dotnet test TaskManager.Tests --filter "FullyQualifiedName~TaskManager.Tests.Unit"
@@ -330,7 +330,7 @@ powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgr
 
 It starts its own temporary database on port 5434 and removes it afterwards, so your data isn't touched.
 
-Latest report on PostgreSQL: 137 of 137 tests passing, 95.5% of lines and 94.9% of branches covered.
+Latest report on PostgreSQL: 148 of 148 tests passing, 95.6% of lines and 95.0% of branches covered.
 
 ### Postman
 
@@ -429,6 +429,7 @@ The database is created from the model (code first). `TaskManagerContext` descri
 
 - Every entity has an internal `int Id` (primary key, used for joins) and a public `Guid Uuid` (unique index). The API only shows UUIDs, so ids can't be guessed.
 - Constraints have explicit names, such as `FK_<Table>_<Ref>_<Col>`, `IX_...` and `UQ_...`.
+- The `unaccent` extension of PostgreSQL is enabled by a migration. The user search uses it to ignore accents.
 - Deletes are soft. A global query filter `!IsDeleted` hides deleted rows from every query. Unique indexes on names only count rows that aren't deleted.
 
 ### Authentication and authorization

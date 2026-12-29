@@ -64,7 +64,7 @@ Controller → Service → Repository → `TaskManagerContext`, one project, nam
 - `Models/` – `User`, `Project`, `ProjectTask` inherit `BaseEntity` (`Uuid`, `CreatedAt`, `UpdatedAt`, `IsDeleted`, `DeletedAt`, `SoftDelete()`). Each has an `int Id` (PK, internal) and a `Guid Uuid` (public identifier, unique index). `Role` and `Capability` are lookup entities without `BaseEntity`.
 - `Data/TaskManagerContext.cs` – Fluent API with explicitly named constraints (`FK_<Table>_<Ref>_<Col>`, `IX_...`, `UQ_...`) and a global query filter `!IsDeleted` on the three `BaseEntity` types. `Data/DbSeeder.cs` creates the first admin from `Admin:*` on startup.
 - `DTO/` – suffix `DTO` (`Create...`, `Update...`, `...ReadOnlyDTO`, `...SummaryDTO`, `...DetailsDTO`). Mapping with AutoMapper in `Configuration/MapperConfig.cs`.
-- `Core/PaginatedResult<T>` – paging wrapper. List endpoints take `pageNumber`, `pageSize`, `sortBy` (`Enums/ProjectSortBy`, `Enums/UserSortBy`). `GET /users` also takes `descending`.
+- `Core/PaginatedResult<T>` – paging wrapper. List endpoints take `pageNumber`, `pageSize`, `sortBy` (`Enums/ProjectSortBy`, `Enums/UserSortBy`). `GET /users` also takes `descending` and `search` (first and last name in either order, ignoring case and accents with `EF.Functions.Unaccent`, and treating `ς` as `σ`).
 - `Enums/` – explicitly numbered from 1. `JsonStringEnumConverter` is registered globally.
 - `Security/` – `EncryptionUtil` (BCrypt) and `TokenService` (JWT with `sub` = Uuid, `unique_name`, `role`, and one `capability` claim per capability; ASP.NET Core maps the first three back to `ClaimTypes` when it reads the token).
 - `Exceptions/` + `Handlers/GlobalExceptionHandler.cs` – `AppException` (with `Code`) subclasses map to ProblemDetails: `EntityNotFound` 404, `EntityAlreadyExists` 409, `InvalidArgument` 400, `EntityNotAuthorized` 401, `EntityForbidden` 403, anything else 500.
@@ -79,9 +79,9 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook Form + Zod
 - Loading errors replace the page (`PageError`). Save errors are shown inside the form, which stays open (`saveError`, or `errors.root` of React Hook Form).
 - Forms: a form schema holds the validation rules, a separate request schema holds the shape sent to the API. An empty optional field is `""` in the form and `null` in the request. Nothing is sent when the form has no changes (`isDirty`).
 - `TextField` and `FormInput` accept the props of a normal input: `{...register("name")}`.
-- Auth: token in `localStorage` (`api/token.ts`), decoded into `AuthContext` (`useAuth`). `ProtectedRoute` guards the routes and returns the user to the same page after login. A 401 signs the user out.
-- Buttons and pages depend on capabilities, e.g. `user.capabilities.includes("MANAGE_USERS")`, not on the role name.
-- Page, sorting and filters are kept in the URL (`useSearchParams`).
+- Auth: token in `localStorage` (`api/token.ts`), decoded into `AuthContext` (`useAuth`). `ProtectedRoute` guards the routes. A 401 calls `clearSession`, and the next login returns to the same page. The Logout button calls `logout`, which also sets `hasLoggedOut`, and the next login opens `/projects`.
+- Buttons and pages depend on capabilities, e.g. `user.capabilities.includes("MANAGE_USERS")`, not on the role name. Pages the user may not use show `PageError` with a message; that check comes after the hooks and before `error`.
+- Page, sorting, filters and search are kept in the URL (`useSearchParams`). The search field of `UsersPage` updates the URL 400 ms after the last keystroke.
 - `ROLE_IDS` in `features/users/schema.ts` must match the role ids seeded in `TaskManagerContext`.
 
 ## Permissions
@@ -103,8 +103,9 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Router, React Hook Form + Zod
 ## Tests
 
 - `TaskManager.Tests/ApiTests.cs`: `ApiFactory : WebApplicationFactory<Program>` runs the real API in-process with environment `Testing` and test JWT/admin settings. Only the database is replaced: in-memory SQLite (`EnsureCreated`) by default, or a fresh PostgreSQL database per test built with the real migrations when `TASKMANAGER_TEST_POSTGRES` is set (by `run-tests.ps1 -Postgres`).
-- 111 integration tests. All 137 tests (with the unit tests below) pass on PostgreSQL (95.5% line / 94.9% branch coverage).
+- 122 integration tests. All 148 tests (with the unit tests below) pass on PostgreSQL (95.6% line / 95.0% branch coverage).
 - `TaskManager.Tests/Unit/`: 26 unit tests for `ProjectService`, `TaskService` and `UserService` with Moq mocks of the repositories, `IEncryptionUtil`, `ITokenService` and `IMapper`. `TestData.Context()` gives a SQLite context that is never opened: with mocked repositories nothing is tracked, so `SaveChangesAsync` returns 0. Methods that query `TaskManagerContext` directly (`SignUpAsync`, `AdminUpdateAsync`, `DeleteAsync` of `UserService`) are covered only by the integration tests.
+- `TaskManager.Tests/SearchTests.cs`: 11 of the integration tests, for `GET /users?search=`. SQLite has no `unaccent`, so tests that search for a text use `[PostgresTheory]`, which skips them unless `TASKMANAGER_TEST_POSTGRES` is set. `run-tests.ps1` counts skipped tests as failed, so create the report with `-Postgres`.
 
 ## Logging
 
