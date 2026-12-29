@@ -54,10 +54,10 @@ namespace TaskManager.Repositories
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                string term = search.Trim().ToLower();
+                string term = search.Trim().ToLower().Replace('ς', 'σ');
                 query = query.Where(u =>
-                    EF.Functions.Unaccent((u.Firstname + " " + u.Lastname).ToLower()).Contains(EF.Functions.Unaccent(term)) ||
-                    EF.Functions.Unaccent((u.Lastname + " " + u.Firstname).ToLower()).Contains(EF.Functions.Unaccent(term)));
+                    EF.Functions.Unaccent((u.Firstname + " " + u.Lastname).ToLower()).Replace("ς", "σ").Contains(EF.Functions.Unaccent(term)) ||
+                    EF.Functions.Unaccent((u.Lastname + " " + u.Firstname).ToLower()).Replace("ς", "σ").Contains(EF.Functions.Unaccent(term)));
             }
             IOrderedQueryable<User> ordered = sortBy switch
             {
