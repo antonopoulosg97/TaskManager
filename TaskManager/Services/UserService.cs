@@ -147,12 +147,12 @@ namespace TaskManager.Services
             _logger.LogInformation("User {Uuid} deleted; projects and tasks passed to {NewOwnerUuid}", uuid, newOwner.Uuid);
         }
 
-        public async Task<PaginatedResult<UserReadOnlyDTO>> GetAllAsync(int page, int pageSize, UserSortBy? sortBy, bool descending, CancellationToken ct = default)
+        public async Task<PaginatedResult<UserReadOnlyDTO>> GetAllAsync(int page, int pageSize, UserSortBy? sortBy, bool descending, string? search, CancellationToken ct = default)
         {
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
-            var (users, totalCount) = await _userRepository.GetPagedAsync(page, pageSize, sortBy,descending, ct);
+            var (users, totalCount) = await _userRepository.GetPagedAsync(page, pageSize, sortBy, descending, search, ct);
 
 
             List<UserReadOnlyDTO> data = _mapper.Map<List<UserReadOnlyDTO>>(users);

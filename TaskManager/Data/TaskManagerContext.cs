@@ -16,6 +16,7 @@ namespace TaskManager.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.HasPostgresExtension("unaccent");
             modelBuilder.Entity<User>(entity =>
             {
                 entity.Property(e => e.Firstname).HasMaxLength(30);

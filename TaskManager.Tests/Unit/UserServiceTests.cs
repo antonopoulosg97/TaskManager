@@ -118,14 +118,14 @@ namespace TaskManager.Tests.Unit
         [Fact]
         public async Task GetAll_ClampsPagingAndPassesTheSorting()
         {
-            _users.Setup(r => r.GetPagedAsync(1, 100, UserSortBy.Username, true, It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Enumerable.Empty<User>(), 0));
+            _users.Setup(r => r.GetPagedAsync(1, 100, UserSortBy.Username, true, null, It.IsAny<CancellationToken>()))
+                 .ReturnsAsync((Enumerable.Empty<User>(), 0));
 
-            var result = await _service.GetAllAsync(page: 0, pageSize: 500, UserSortBy.Username, descending: true);
+            var result = await _service.GetAllAsync(page: 0, pageSize: 500, UserSortBy.Username, descending: true, search: null);
 
             Assert.Equal(1, result.PageNumber);
             Assert.Equal(100, result.PageSize);
-            _users.Verify(r => r.GetPagedAsync(1, 100, UserSortBy.Username, true, It.IsAny<CancellationToken>()), Times.Once);
+            _users.Verify(r => r.GetPagedAsync(1, 100, UserSortBy.Username, true, null, It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

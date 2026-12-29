@@ -48,10 +48,17 @@ namespace TaskManager.Repositories
         }
 
         public async Task<(IEnumerable<User> Items, int TotalCount)> GetPagedAsync(
-    int page, int pageSize, UserSortBy? sortBy, bool descending,  CancellationToken ct = default)
+            int page, int pageSize, UserSortBy? sortBy, bool descending, string? search, CancellationToken ct = default)
         {
             IQueryable<User> query = _dbSet.AsNoTracking().Include(u => u.Role);
 
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string term = search.Trim().ToLower();
+                query = query.Where(u =>
+                    EF.Functions.Unaccent((u.Firstname + " " + u.Lastname).ToLower()).Contains(EF.Functions.Unaccent(term)) ||
+                    EF.Functions.Unaccent((u.Lastname + " " + u.Firstname).ToLower()).Contains(EF.Functions.Unaccent(term)));
+            }
             IOrderedQueryable<User> ordered = sortBy switch
             {
                 UserSortBy.Role => descending ?  query.OrderByDescending(u => u.RoleId) : query.OrderBy(u => u.RoleId),
@@ -59,6 +66,8 @@ namespace TaskManager.Repositories
                 UserSortBy.Username => descending ? query.OrderByDescending (u => u.Username) : query.OrderBy(u => u.Username),
                 _ => descending ? query.OrderByDescending(u => u.Lastname) : query.OrderBy(u => u.Lastname)        
             };
+
+           
 
             return await PaginateAsync(ordered.ThenBy(u => u.Id), page, pageSize, ct);
         }
