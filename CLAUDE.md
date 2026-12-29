@@ -36,7 +36,7 @@ npm run build                                        # tsc -b (type check) + vit
 npm run lint                                         # Oxlint
 ```
 
-- PostgreSQL tests + PDF report (`TaskManager.Tests/TestReport.pdf`): `powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgres`. It starts its own temporary container `taskmanager-test-db` on port 5434 and never touches `taskmanager-db`.
+- PostgreSQL tests + PDF report (`TaskManager.Tests/TestReport.pdf`): `powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1 -Postgres`. It starts its own temporary container `taskmanager-test-db` on port 5434 and never touches `taskmanager-database`.
 - In Development, or when `Swagger:Enabled` is true (set in the Docker deploy): OpenAPI at `/openapi/v1.json`, Swagger UI at `/swagger` (Bearer scheme, paste only the token).
 - `TaskManager/TaskManager.http` holds ad-hoc HTTP requests.
 - `postman/`: collection (27 requests in folders Auth, Users, Projects, Tasks, Cleanup, against the Docker deploy) and environment `TaskManager Docker`. The user runs it by hand, copying tokens and UUIDs into variables: no `pm.*` scripts, by the user's choice. The requests marked "(as employee)" use `{{employeeToken}}`, "Request without token" uses No Auth, the rest inherit `{{token}}`. Postman exports no variable values, so the committed environment file has only the non-secret values filled in by hand (`baseUrl`, `employeeUsername`, `employeePassword`); never commit admin passwords or tokens there.
@@ -49,7 +49,7 @@ npm run lint                                         # Oxlint
 - Docker deploy: multi-stage `Dockerfile` in the root (SDK publish → aspnet runtime, listens on 8080, mapped to `APP_PORT` 8081, HTTP only). `.dockerignore` keeps out bin/obj, `.env`, the tests and `client/`.
 - Frontend in Docker: multi-stage `client/Dockerfile` (Node build → nginx on port 80, mapped to 5173). `client/nginx.conf` sends unknown paths to `index.html` for React Router. `VITE_API_URL` is a build argument set in `docker-compose.yml`, so changing it needs a new build.
 - Frontend with `npm run dev`: `VITE_API_URL` comes from `client/.env.local` (gitignored): `https://localhost:7000/api/v1` for the local API or `http://localhost:8081/api/v1` for the Docker one.
-- The local API and the Docker API use the same database, the `taskmanager-db` container. `docker compose down -v` deletes its data.
+- The local API and the Docker API use the same database, the `taskmanager-database` container. `docker compose down -v` deletes its data.
 - Settings only the container sets: `Database:MigrateOnStartup` (runs `MigrateAsync` before the seeder; must stay off for the tests, whose SQLite DB comes from `EnsureCreated`) and `Swagger:Enabled`.
 - CORS policy `Frontend` allows `Cors:Origin`, default `http://localhost:5173`.
 - Never show values from `.env` or user secrets in the chat.

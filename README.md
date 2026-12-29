@@ -60,9 +60,9 @@ This command:
 
 1. Builds the API image from the `Dockerfile`. The build has two stages: the .NET SDK image restores and publishes the app in Release mode, and the final image keeps only the ASP.NET runtime and the published files.
 2. Builds the frontend image from `client/Dockerfile`, also in two stages: Node builds the app, and the final image keeps only nginx and the built files.
-3. Starts PostgreSQL (`taskmanager-db`) and waits until its health check passes.
-4. Starts the API (`taskmanager-app`). On startup it applies the EF Core migrations (`Database__MigrateOnStartup`) and creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` if there is none.
-5. Starts the frontend (`taskmanager-client`).
+3. Starts PostgreSQL (`taskmanager-database`) and waits until its health check passes.
+4. Starts the API (`taskmanager-api`). On startup it applies the EF Core migrations (`Database__MigrateOnStartup`) and creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` if there is none.
+5. Starts the frontend (`taskmanager-frontend`).
 
 The first build downloads the .NET, Node and nginx images and takes a few minutes. Later builds reuse them and take seconds.
 

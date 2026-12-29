@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:18                          # Επίσημο image της PostgreSQL 18
-    container_name: taskmanager-db              # Σταθερό όνομα του container για ευκολότερη αναφορά
+    container_name: taskmanager-database              # Σταθερό όνομα του container για ευκολότερη αναφορά
     environment:
       POSTGRES_USER: "${DB_USER}"               # user, password και βάση από το .env
       POSTGRES_PASSWORD: "${DB_USER_PASSWORD}"
@@ -18,7 +18,7 @@ services:
       
   webapp:
     build: .                                    # Χτίζει το image από το Dockerfile στο root
-    container_name: taskmanager-app
+    container_name: taskmanager-api
     ports:
       - "${APP_PORT}:8080"                      # port mapping - host port από .env (8081), container port 8080 (default του .NET image)
     environment:
@@ -42,7 +42,7 @@ services:
       context: ./client                         # Χτίζει το image από το client/Dockerfile
       args:
         VITE_API_URL: "http://localhost:${APP_PORT}/api/v1"   # μπαίνει στον κώδικα την ώρα του build
-    container_name: taskmanager-client
+    container_name: taskmanager-frontend
     ports:
       - "5173:80"                               # host port 5173 (αυτό επιτρέπει το CORS), container port 80 (nginx)
     depends_on:

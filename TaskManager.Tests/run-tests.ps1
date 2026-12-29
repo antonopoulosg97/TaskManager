@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File TaskManager.Tests\run-tests.ps1             (in-memory SQLite, no setup)
 #
 # -Postgres starts its own temporary container on port 5434 and removes it afterwards.
-# It never touches the taskmanager-db container.
+# It never touches the taskmanager-database container.
 
 param([switch]$Postgres)
 
