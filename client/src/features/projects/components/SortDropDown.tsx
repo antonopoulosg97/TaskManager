@@ -42,13 +42,13 @@ const SortDropdown = ({ sortBy }: SortDropdownProps) => {
             </button>
 
             {isOpen && (
-                <div className="absolute left-0 right-0 top-full bg-white border border-gray-300 border-t-0 rounded-b-2xl shadow-md z-10">
+                <div className="absolute left-0 right-0 top-full bg-white border border-gray-300 border-t-0 rounded-b-2xl shadow-md z-10 ">
                     {OPTIONS.map((option) => (
                         <Link
                             key={option.value}
                             to={sortUrl(option.value)}
                             onClick={() => setIsOpen(false)}
-                            className={`block px-4 py-2 text-sm hover:bg-gray-100 ${
+                            className={`block px-4 py-2 text-sm hover:bg-gray-200 last:rounded-b-2xl ${
                                 option.value === sortBy ? "font-semibold text-blue-600" : "text-gray-700"
                             }`}
                         >

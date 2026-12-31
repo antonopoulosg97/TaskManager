@@ -27,11 +27,11 @@ const Button = ({label, type = "button", variant ="login", onClick, addClass="",
         <>
             <button
                 type={type}
-                className={`inline-flex items-center justify-center gap-1.5 px-4 rounded-md cursor-pointer transition-transform active:scale-95 ${VARIANTS[variant]} ${addClass}`}
+                className={`inline-flex items-center  justify-center gap-1.5 px-4 rounded-md cursor-pointer transition-transform active:scale-95 ${VARIANTS[variant]} ${addClass}`}
                 onClick={onClick}
             >
                 {icon}
-                {label}
+                <span className="pb-0.5">{label}</span>
             </button>
         </>
     )

@@ -56,11 +56,11 @@ const Header = () => {
                        </div>)}
                        {isOpen && (
                        <div className="absolute right-0 top-full mt-2 w-20 bg-white text-gray-800 shadow-md rounded-md">
-                           <Link to="/profile" className="block text-center py-2 hover:bg-gray-100">Profile</Link>
+                           <Link to="/profile" className="block text-center py-2 hover:bg-gray-100 rounded-t-md" onClick={() => setIsOpen(false)}>Profile</Link>
                            {canViewUsers && (
-                               <Link to="/users" className="block text-center py-2 hover:bg-gray-100">Users</Link>
+                               <Link to="/users" className="block text-center py-2 hover:bg-gray-100" onClick={() => setIsOpen(false)}>Users</Link>
                            )}
-                           <button className="block w-full text-center py-2 hover:bg-gray-100" onClick={handleLogout}>Logout</button>
+                           <button className="block w-full text-center py-2 hover:bg-gray-100 rounded-b-md" onClick={handleLogout}>Logout</button>
                        </div>
                        )}
                    </nav>
